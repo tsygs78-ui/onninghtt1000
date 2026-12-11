@@ -10,9 +10,9 @@
 
 <style>
 :root{
-  --bg:#070b16;
-  --panel:#101a2c;
-  --line:#203653;
+  --bg:#050d1c;
+  --panel:#0b1b33;
+  --line:#174878;
   --blue:#168cff;
   --cyan:#19d5ff;
   --muted:#91a6c2;
@@ -173,107 +173,243 @@ input:focus,textarea:focus{border-color:var(--cyan)}
 .nav-item small{font-size:10px}
 .nav-item.active{color:var(--cyan)}
 
-/* TỈNH THÀNH ONNIGHTT */
+/* ===== TỈNH THÀNH ONNIGHTT - GIAO DIỆN MỚI ===== */
+
+#cities{padding-bottom:20px}
+
+/* Banner đầu trang */
 .city-intro{
-  padding:27px 15px;text-align:center;border-radius:18px;
-  border:1px solid #1768ae;
-  background:radial-gradient(circle at top,#174d85,#0b1427 72%);
-  box-shadow:0 0 20px #087bff22;
+  min-height:220px;
+  padding:35px 18px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  text-align:center;
+  border:1px solid #0879ce;
+  border-radius:15px;
+  background:
+    radial-gradient(ellipse at 15% 50%,#087edb66,transparent 35%),
+    radial-gradient(ellipse at 85% 30%,#0b68bb66,transparent 35%),
+    linear-gradient(120deg,#06152d,#092b53 50%,#06152d);
+  box-shadow:0 8px 30px #007bff22;
 }
+.city-intro:before{
+  content:"";
+  position:absolute;
+  width:190px;height:190px;
+  border:2px solid #168cff55;
+  border-radius:50%;
+  right:-65px;top:-80px;
+  box-shadow:0 0 30px #168cff55;
+}
+.city-intro:after{
+  content:"⌖";
+  position:absolute;
+  left:18px;bottom:12px;
+  font-size:100px;
+  line-height:1;
+  color:#19caff44;
+  text-shadow:0 0 25px #168cff;
+}
+.city-intro .eyebrow,
+.city-intro h1,
+.city-intro p{position:relative;z-index:1}
 .city-intro h1{
-  margin:8px 0;color:#72caff;font-size:29px;
-  text-shadow:0 0 15px #168cff;
+  margin:9px 0;
+  color:white;
+  font-size:clamp(30px,8vw,46px);
+  font-weight:900;
+  text-shadow:0 0 20px #168cff;
 }
-.city-intro p{color:#b7d9fa;font-size:13px}
-.region-shortcuts{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:8px;margin:16px 0 24px;
+.city-intro p:last-child{
+  margin:0;
+  color:#a9dcff;
+  font-size:15px;
 }
-.region-shortcuts a{
-  text-align:center;text-decoration:none;color:white;
-  background:#102747;border:1px solid #176bc9;
-  border-radius:10px;padding:12px 4px;
-  font-size:11px;font-weight:bold;
+
+/* Ô Tâm sự - Trò chuyện thu gọn */
+.community-box{
+  margin:16px 0 25px;
+  border:2px solid #159dff;
+  border-radius:16px;
+  overflow:hidden;
+  background:linear-gradient(120deg,#0d2342,#07152b);
+  box-shadow:0 0 18px #087bff22;
 }
-.region-section{margin:25px 0}
-.region-title{
-  color:#69c4ff;font-size:19px;
-  border-left:4px solid #168cff;padding-left:11px;
-  margin:0 0 13px;
+.community-box summary{
+  min-height:88px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:15px;
+  cursor:pointer;
+  list-style:none;
 }
-.region-cover{
-  height:105px;border-radius:13px;margin-bottom:12px;
-  background-size:cover;background-position:center;
-  border:1px solid #2868a4;position:relative;overflow:hidden;
+.community-box summary::-webkit-details-marker{display:none}
+.community-icon{
+  width:62px;
+  min-width:62px;
+  height:55px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:35px;
 }
-.region-cover:after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,#061225dd,#06122522);
+.community-title{
+  font-size:19px;
+  font-weight:900;
+  color:#f2f8ff;
+  margin-bottom:5px;
 }
-.region-cover span{
-  position:absolute;z-index:1;left:15px;bottom:13px;
-  color:white;font-size:18px;font-weight:900;
-  text-shadow:0 2px 8px #000;
+.community-subtitle{
+  color:#b8cbe2;
+  font-size:12px;
+  line-height:1.5;
 }
-.cover-north{
-  background-image:url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80");
+.community-arrow{
+  margin-left:auto;
+  color:#54baff;
+  font-size:30px;
+  transition:transform .2s;
 }
-.cover-central{
-  background-image:url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=80");
+.community-box[open] .community-arrow{
+  transform:rotate(90deg);
 }
-.cover-south{
-  background-image:url("https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1000&q=80");
+.community-content{
+  padding:15px;
+  border-top:1px solid #174878;
+  background:#08152a;
 }
-.province-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+.community-content h3{
+  margin:8px 0;
+  color:#75caff;
+  font-size:16px;
 }
-.province-card{
-  min-width:0;overflow:hidden;text-decoration:none;color:white;
-  border:1px solid #1c4c79;border-radius:12px;
-  background:linear-gradient(145deg,#142b4a,#0a1323);
+.community-content p{
+  color:#b7c8dd;
+  font-size:13px;
+  line-height:1.6;
 }
-.province-card .province-photo{
-  height:65px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#174b78,#101b31);
-  color:#8edaff;font-size:25px;
-}
-.province-card .province-name{
-  display:block;padding:10px 7px 3px;
-  font-size:13px;font-weight:bold;text-align:center;
-}
-.province-card .province-more{
-  display:block;text-align:center;padding:5px 5px 10px;
-  font-size:10px;color:#69c4ff;font-weight:bold;
-}
-.province-card:active{border-color:var(--cyan)}
-.city-dynamic-area{
-  margin-top:28px;padding-top:10px;border-top:1px solid var(--line);
-}
-.chat-panel{
-  margin-top:25px;padding:18px 14px;border-radius:16px;
-  border:1px solid #176bc9;
-  background:linear-gradient(145deg,#142c4e,#090f1d);
-}
-.chat-panel h2{font-size:19px;color:#70c9ff}
-.chat-panel p{font-size:13px;color:#b7c8dd;line-height:1.6}
 .chat-action{
-  display:block;text-align:center;text-decoration:none;
-  padding:14px;margin:12px 0;border-radius:10px;
-  color:white;font-size:13px;font-weight:bold;
+  display:block;
+  text-align:center;
+  text-decoration:none;
+  padding:13px;
+  margin:12px 0;
+  border-radius:10px;
+  color:white;
+  font-size:13px;
+  font-weight:bold;
   background:linear-gradient(100deg,#075bce,#174c9a);
   border:1px solid #328fff;
 }
 .chat-action.contact{
   background:linear-gradient(100deg,#123d66,#146a91);
 }
-.chat-note{font-size:11px;color:#829bb9;text-align:center}
+.chat-note{
+  font-size:11px;
+  color:#829bb9;
+  text-align:center;
+}
+
+/* Các miền */
+.region-section{
+  margin:16px 0 22px;
+  border:2px solid #0876c9;
+  border-radius:17px;
+  overflow:hidden;
+  background:linear-gradient(145deg,#081a33,#061226);
+  box-shadow:0 5px 18px #001b3b55;
+}
+.region-section summary{
+  min-height:68px;
+  padding:13px 15px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  cursor:pointer;
+  list-style:none;
+  background:linear-gradient(100deg,#0c2545,#07172d);
+}
+.region-section summary::-webkit-details-marker{display:none}
+.region-flag{
+  width:42px;
+  min-width:42px;
+  height:38px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+}
+.region-heading{
+  color:#d9efff;
+  font-size:17px;
+  font-weight:900;
+}
+.region-count{
+  color:#69caff;
+  font-size:13px;
+  font-weight:normal;
+}
+.region-arrow{
+  margin-left:auto;
+  color:#62c4ff;
+  font-size:27px;
+  transition:transform .2s;
+}
+.region-section[open] .region-arrow{
+  transform:rotate(90deg);
+}
+.region-content{
+  padding:12px;
+  border-top:1px solid #174878;
+}
+
+/* Ô tỉnh thành nhỏ, không còn nút Khám phá */
+.province-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.province-card{
+  min-width:0;
+  min-height:47px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:7px 5px;
+  text-align:center;
+  color:#f4f8ff;
+  font-size:12px;
+  font-weight:bold;
+  line-height:1.3;
+  border:1px solid #24517e;
+  border-radius:12px;
+  background:linear-gradient(145deg,#122b4b,#0a1930);
+  overflow-wrap:anywhere;
+}
+.province-card:active{
+  border-color:var(--cyan);
+  background:#123b60;
+}
+
+/* Khu vực nội dung động của Admin */
+.city-dynamic-area{
+  margin-top:27px;
+  padding-top:8px;
+  border-top:1px solid var(--line);
+}
+
 @media(min-width:650px){
   .main{padding:25px}
   .hero{padding:60px}
   .four-grid{grid-template-columns:repeat(4,1fr)}
   #homeGallery .four-grid{grid-template-columns:repeat(3,1fr)}
   .account-grid{grid-template-columns:1fr 1fr}
-  .province-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .province-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .province-card{min-height:54px;font-size:14px}
   .bottom-nav{
     left:50%;right:auto;transform:translateX(-50%);
     width:min(650px,100%);border:1px solid var(--line);
@@ -350,35 +486,110 @@ input:focus,textarea:focus{border-color:var(--cyan)}
 <!-- TỈNH THÀNH -->
 <section class="page" id="cities">
 
+  <!-- Banner tỉnh thành -->
   <div class="city-intro">
     <p class="eyebrow">ONNIGHTT COMMUNITY</p>
-    <h1>34 TỈNH THÀNH</h1>
-    <p>Kết nối cộng đồng trên khắp Việt Nam</p>
+    <h1>Tỉnh thành</h1>
+    <p>Kết nối mọi miền Việt Nam</p>
   </div>
 
-  <div class="region-shortcuts">
-    <a href="#mien-bac">MIỀN BẮC</a>
-    <a href="#mien-trung">MIỀN TRUNG</a>
-    <a href="#mien-nam">MIỀN NAM</a>
+  <!-- Tâm sự - Trò chuyện: nhấn mới mở -->
+  <details class="community-box">
+    <summary>
+      <div class="community-icon">💬</div>
+      <div>
+        <div class="community-title">Tâm sự – Trò chuyện</div>
+        <div class="community-subtitle">
+          Chia sẻ, tâm sự, kết bạn cùng cộng đồng ONNIGHTT
+        </div>
+      </div>
+      <span class="community-arrow">›</span>
+    </summary>
+
+    <div class="community-content">
+      <h3>💬 Tâm sự – Trò chuyện</h3>
+      <p>
+        Không gian giao lưu, chia sẻ và trò chuyện
+        cùng cộng đồng ONNIGHTT.
+      </p>
+      <a id="chatLink" class="chat-action" href="#">
+        VÀO TÂM SỰ – TRÒ CHUYỆN ➜
+      </a>
+
+      <h3>☎ Liên hệ – Hỗ trợ</h3>
+      <p>
+        Kết nối với bộ phận hỗ trợ khi cần giải đáp
+        hoặc trợ giúp.
+      </p>
+      <a id="contactLink" class="chat-action contact" href="#">
+        LIÊN HỆ NGAY ➜
+      </a>
+
+      <p class="chat-note" id="linkNotice">
+        Liên kết sẽ được cập nhật khi có đường dẫn chính thức.
+      </p>
+    </div>
+  </details>
+
+  <!-- MIỀN BẮC -->
+  <details class="region-section" id="mien-bac" open>
+    <summary>
+      <span class="region-flag">🇻🇳</span>
+      <span class="region-heading">
+        Miền Bắc <span class="region-count">(15 tỉnh thành)</span>
+      </span>
+      <span class="region-arrow">⌄</span>
+    </summary>
+    <div class="region-content">
+      <div class="province-grid" id="northProvinces"></div>
+    </div>
+  </details>
+
+  <!-- MIỀN TRUNG -->
+  <details class="region-section" id="mien-trung" open>
+    <summary>
+      <span class="region-flag">🏝️</span>
+      <span class="region-heading">
+        Miền Trung <span class="region-count">(11 tỉnh thành)</span>
+      </span>
+      <span class="region-arrow">⌄</span>
+    </summary>
+    <div class="region-content">
+      <div class="province-grid" id="centralProvinces"></div>
+    </div>
+  </details>
+
+  <!-- MIỀN NAM -->
+  <details class="region-section" id="mien-nam" open>
+    <summary>
+      <span class="region-flag">🌴</span>
+      <span class="region-heading">
+        Miền Nam <span class="region-count">(8 tỉnh thành)</span>
+      </span>
+      <span class="region-arrow">⌄</span>
+    </summary>
+    <div class="region-content">
+      <div class="province-grid" id="southProvinces"></div>
+    </div>
+  </details>
+
+  <!-- Tổng số tỉnh thành -->
+  <div style="
+    margin:22px 0;
+    padding:17px 12px;
+    text-align:center;
+    border:2px solid #078bea;
+    border-radius:40px;
+    background:linear-gradient(100deg,#0b2a50,#07152a);
+    color:#d9efff;
+    font-weight:bold;
+    box-shadow:0 0 15px #087bff22;
+  ">
+    🇻🇳 &nbsp; Tổng cộng: <span style="color:#55c5ff">34 tỉnh thành</span>
+    <div style="font-size:11px;color:#9eb9d8;font-weight:normal;margin-top:7px">
+      Cùng nhau xây dựng cộng đồng ONNIGHTT vững mạnh! 💗
+    </div>
   </div>
-
-  <section class="region-section" id="mien-bac">
-    <h2 class="region-title">📍 MIỀN BẮC – 15 TỈNH, THÀNH</h2>
-    <div class="region-cover cover-north"><span>KHÁM PHÁ MIỀN BẮC</span></div>
-    <div class="province-grid" id="northProvinces"></div>
-  </section>
-
-  <section class="region-section" id="mien-trung">
-    <h2 class="region-title">📍 MIỀN TRUNG – 11 TỈNH, THÀNH</h2>
-    <div class="region-cover cover-central"><span>KHÁM PHÁ MIỀN TRUNG</span></div>
-    <div class="province-grid" id="centralProvinces"></div>
-  </section>
-
-  <section class="region-section" id="mien-nam">
-    <h2 class="region-title">📍 MIỀN NAM – 8 TỈNH, THÀNH</h2>
-    <div class="region-cover cover-south"><span>KHÁM PHÁ MIỀN NAM</span></div>
-    <div class="province-grid" id="southProvinces"></div>
-  </section>
 
   <!-- Giữ vùng nội dung cũ để app.js tiếp tục nhận dữ liệu Admin -->
   <div class="city-dynamic-area">
@@ -387,31 +598,6 @@ input:focus,textarea:focus{border-color:var(--cyan)}
 
     <div class="section-head"><h2>Nội dung tỉnh thành từ Admin</h2></div>
     <div id="citiesList" class="stack"></div>
-  </div>
-
-  <!-- TÂM SỰ - TRÒ CHUYỆN - LIÊN HỆ -->
-  <div class="chat-panel">
-    <p class="eyebrow">ONNIGHTT CONNECT</p>
-    <h2>💬 TÂM SỰ – TRÒ CHUYỆN</h2>
-    <p>
-      Không gian giao lưu, chia sẻ và trò chuyện
-      cùng cộng đồng ONNIGHTT.
-    </p>
-    <a id="chatLink" class="chat-action" href="#">
-      VÀO TÂM SỰ – TRÒ CHUYỆN ➜
-    </a>
-
-    <h2>☎ LIÊN HỆ – HỖ TRỢ</h2>
-    <p>
-      Kết nối với bộ phận hỗ trợ khi cần giải đáp
-      hoặc trợ giúp.
-    </p>
-    <a id="contactLink" class="chat-action contact" href="#">
-      LIÊN HỆ NGAY ➜
-    </a>
-    <p class="chat-note" id="linkNotice">
-      Liên kết sẽ được cập nhật khi có đường dẫn chính thức.
-    </p>
   </div>
 
 </section>
@@ -544,30 +730,20 @@ const onnProvinceRegions = [
   }
 ];
 
+/* TẠO Ô TỈNH THÀNH NHỎ - KHÔNG CÓ NÚT KHÁM PHÁ */
 onnProvinceRegions.forEach(region=>{
   const container=document.getElementById(region.target);
   if(!container)return;
 
-  container.innerHTML=region.names.map(name=>`
-    <a class="province-card" href="#"
-       data-province="${name.replace(/"/g,"&quot;")}">
-      <div class="province-photo">📍</div>
-      <span class="province-name">${name}</span>
-      <span class="province-more">KHÁM PHÁ ➜</span>
-    </a>
-  `).join("");
-});
-
-/* TẠM THỜI THÔNG BÁO KHI CHƯA CÓ TRANG CHI TIẾT TỈNH */
-document.querySelectorAll(".province-card").forEach(card=>{
-  card.addEventListener("click",event=>{
-    event.preventDefault();
-    alert("Bạn đã chọn "+card.dataset.province+
-      ". Nội dung chi tiết tỉnh thành sẽ được cập nhật.");
+  region.names.forEach(name=>{
+    const card=document.createElement("div");
+    card.className="province-card";
+    card.textContent=name;
+    container.appendChild(card);
   });
 });
 
-/* ĐIỀN LINK TÂM SỰ VÀ LIÊN HỆ VÀO ĐÂY KHI CÓ LINK THẬT */
+/* ĐIỀN LINK TÂM SỰ VÀ LIÊN HỆ KHI CÓ LINK THẬT */
 const ONN_CHAT_LINK="";
 const ONN_CONTACT_LINK="";
 
