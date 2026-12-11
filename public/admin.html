@@ -29,8 +29,7 @@ body{background:var(--bg);color:#eef5ff}
 .panel,.stack>*{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:13px}
 .admin-form{display:flex;flex-direction:column;gap:10px}
 .admin-form label{font-size:13px;color:#b9cbe2}
-.admin-form input,.admin-form select,.admin-form textarea,
-.panel input,.panel select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#081222;color:white;min-height:44px}
+.admin-form input,.admin-form select,.admin-form textarea,.panel input,.panel select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#081222;color:white;min-height:44px}
 .admin-form button,.panel button{margin-top:8px}
 .primary{background:linear-gradient(100deg,#0877e8,#13b8ef)!important;color:white!important;border:0!important;border-radius:10px;padding:12px 17px}
 .secondary{background:#1a2b43!important;color:white!important;border:1px solid #315174!important;border-radius:10px;padding:11px 15px}
@@ -47,10 +46,18 @@ body{background:var(--bg);color:#eef5ff}
 .admin-dialog::backdrop{background:#000b}
 .dialog-head,.admin-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .message{color:var(--cyan)}
-@media(min-width:700px){.admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.admin-point-grid{grid-template-columns:1fr 1fr}}
+input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+@media(min-width:700px){
+.admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.admin-point-grid{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
+
 <header class="topbar">
 <a href="/" class="brand-mark small">ONNIGHTT<span>◆</span></a>
 <strong>TRUNG TÂM QUẢN TRỊ</strong>
@@ -58,6 +65,7 @@ body{background:var(--bg);color:#eef5ff}
 </header>
 
 <main class="admin-main">
+
 <div class="admin-intro">
 <p class="eyebrow">ONNIGHTT CONTROL CENTER</p>
 <h1>Quản trị hệ thống</h1>
@@ -65,6 +73,7 @@ body{background:var(--bg);color:#eef5ff}
 </div>
 
 <div class="admin-stats" id="adminStats"></div>
+
 <h2 class="admin-menu-title">DANH MỤC QUẢN TRỊ</h2>
 
 <nav class="admin-tabs" aria-label="Danh mục quản trị">
@@ -80,7 +89,7 @@ body{background:var(--bg);color:#eef5ff}
 <button type="button" data-tab="incidents"><span>?</span><b>Hỗ trợ / sự cố</b><small>Yêu cầu thành viên</small></button>
 </nav>
 
-<p id="adminMsg" class="message" role="status"></p>
+<p id="adminMsg" class="message" role="status" aria-live="polite"></p>
 
 <section id="dashboard" class="admin-section">
 <h2>Tổng quan hệ thống</h2>
@@ -96,39 +105,43 @@ body{background:var(--bg);color:#eef5ff}
 <h2>Quản lý thành viên</h2>
 <div class="panel">
 <label for="userSearch">Tìm theo tên hoặc ID</label>
-<input id="userSearch" placeholder="Nhập tên tài khoản hoặc mã thành viên">
+<input id="userSearch" type="search" placeholder="Nhập tên tài khoản hoặc mã thành viên">
 </div>
 <div id="usersList" class="stack"></div>
 </section>
 
 <section id="points" class="admin-section" hidden>
 <h2>Điều chỉnh điểm thành viên</h2>
-<p class="muted">Hai thao tác riêng biệt. Kiểm tra đúng thành viên và số điểm trước khi xác nhận.</p>
+<p class="muted">Nhập tên thành viên hoặc username. Hệ thống tự tìm tài khoản và hiển thị xác nhận trước khi điều chỉnh.</p>
+
 <div class="admin-point-grid">
+
 <div class="point-card add">
 <h3>＋ CỘNG ĐIỂM</h3>
 <form id="addPointsForm" class="admin-form">
-<label>ID thành viên</label>
-<input name="user_id" required placeholder="Nhập ID thành viên">
-<label>Số điểm muốn cộng</label>
-<input name="amount" type="number" min="1" step="1" required placeholder="Ví dụ: 100">
-<label>Lý do cộng điểm</label>
-<textarea name="reason" rows="3" required placeholder="Nhập lý do"></textarea>
+<label for="addMemberName">Tên thành viên hoặc tên đăng nhập</label>
+<input id="addMemberName" name="user_id" type="text" autocomplete="off" required placeholder="Nhập họ tên hoặc username">
+<label for="addAmount">Số điểm muốn cộng</label>
+<input id="addAmount" name="amount" type="number" min="1" step="1" required placeholder="Ví dụ: 100">
+<label for="addReason">Lý do cộng điểm</label>
+<textarea id="addReason" name="reason" rows="3" required placeholder="Nhập lý do"></textarea>
 <button type="submit" class="primary">Xác nhận cộng điểm</button>
 </form>
 </div>
+
 <div class="point-card subtract">
 <h3>－ TRỪ ĐIỂM</h3>
 <form id="subtractPointsForm" class="admin-form">
-<label>ID thành viên</label>
-<input name="user_id" required placeholder="Nhập ID thành viên">
-<label>Số điểm muốn trừ</label>
-<input name="amount" type="number" min="1" step="1" required placeholder="Ví dụ: 50">
-<label>Lý do trừ điểm</label>
-<textarea name="reason" rows="3" required placeholder="Nhập lý do"></textarea>
+<label for="subtractMemberName">Tên thành viên hoặc tên đăng nhập</label>
+<input id="subtractMemberName" name="user_id" type="text" autocomplete="off" required placeholder="Nhập họ tên hoặc username">
+<label for="subtractAmount">Số điểm muốn trừ</label>
+<input id="subtractAmount" name="amount" type="number" min="1" step="1" required placeholder="Ví dụ: 50">
+<label for="subtractReason">Lý do trừ điểm</label>
+<textarea id="subtractReason" name="reason" rows="3" required placeholder="Nhập lý do"></textarea>
 <button type="submit" class="primary">Xác nhận trừ điểm</button>
 </form>
 </div>
+
 </div>
 <p class="muted">Lịch sử điều chỉnh điểm xem tại mục Lịch sử điểm.</p>
 </section>
@@ -137,7 +150,7 @@ body{background:var(--bg);color:#eef5ff}
 <h2>Quản lý tài khoản ngân hàng</h2>
 <div class="panel">
 <label for="bankSearch">Tìm thành viên / ngân hàng / số tài khoản</label>
-<input id="bankSearch" placeholder="Nhập thông tin cần tìm">
+<input id="bankSearch" type="search" placeholder="Nhập thông tin cần tìm">
 </div>
 <div id="banksList" class="stack"></div>
 </section>
@@ -162,7 +175,7 @@ body{background:var(--bg);color:#eef5ff}
 <h2>Lịch sử Vote</h2>
 <div class="panel">
 <label for="voteSearch">Tìm theo thành viên</label>
-<input id="voteSearch" placeholder="Tên tài khoản hoặc ID">
+<input id="voteSearch" type="search" placeholder="Tên tài khoản hoặc ID">
 </div>
 <div id="votesList" class="stack"></div>
 </section>
@@ -177,6 +190,7 @@ body{background:var(--bg);color:#eef5ff}
 <div class="panel">
 <p>Thêm nội dung cho trang chủ, tỉnh thành, thành viên nổi bật, rạp phim và hỗ trợ. Chọn đúng vị trí hiển thị.</p>
 </div>
+
 <form id="contentForm" class="panel admin-form">
 <h3>＋ Thêm ảnh / video mới</h3>
 <label>Vị trí hiển thị</label>
@@ -223,6 +237,7 @@ body{background:var(--bg);color:#eef5ff}
 <h2>Yêu cầu hỗ trợ và sự cố</h2>
 <div id="incidentsList" class="stack"></div>
 </section>
+
 </main>
 
 <dialog id="editDialog" class="admin-dialog">
@@ -238,6 +253,8 @@ body{background:var(--bg);color:#eef5ff}
 </div>
 </form>
 </dialog>
+
 <script src="/admin.js"></script>
 </body>
 </html>
+
