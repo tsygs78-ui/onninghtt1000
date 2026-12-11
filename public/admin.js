@@ -1,6 +1,7 @@
+
 'use strict';
 
-/* ONNIGHTT ADMIN - FIX */
+/* ONNIGHTT ADMIN - FULL VERSION */
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -64,6 +65,7 @@ function card(title, body, actions = '') {
 
 function setBusy(form, value) {
   if (!form) return;
+
   form.querySelectorAll('button[type="submit"]').forEach(button => {
     button.disabled = value;
     button.style.opacity = value ? '.6' : '1';
@@ -97,6 +99,8 @@ window.refreshAdmin = async () => {
   }
 };
 
+/* TẢI DỮ LIỆU */
+
 async function load() {
   const result = await api('/api/admin/overview');
   data = result;
@@ -115,6 +119,8 @@ async function load() {
   return data;
 }
 
+/* THỐNG KÊ */
+
 function renderStats() {
   const target = $('#adminStats');
   if (!target) return;
@@ -131,6 +137,8 @@ function renderStats() {
     `<div><small>${esc(name)}</small><h2>${money(value)}</h2></div>`
   ).join('');
 }
+
+/* THÀNH VIÊN */
 
 function renderUsers() {
   const target = $('#usersList');
@@ -153,6 +161,8 @@ function renderUsers() {
   )).join('') || '<p>Không có thành viên.</p>';
 }
 
+/* NGÂN HÀNG */
+
 function renderBanks() {
   const target = $('#banksList');
   if (!target) return;
@@ -172,6 +182,8 @@ function renderBanks() {
     `<button class="secondary" onclick="editMember(${Number(user.id)})">Chỉnh sửa</button>`
   )).join('') || '<p>Chưa có thông tin ngân hàng.</p>';
 }
+
+/* NẠP / RÚT */
 
 function renderRequests() {
   const target = $('#requestsList');
@@ -199,6 +211,8 @@ function renderRequests() {
   )).join('') || '<p>Không có yêu cầu.</p>';
 }
 
+/* VOTE */
+
 function renderVotes() {
   const target = $('#votesList');
   if (!target) return;
@@ -219,6 +233,8 @@ function renderVotes() {
   )).join('') || '<p>Chưa có dữ liệu vote.</p>';
 }
 
+/* LỊCH SỬ ĐIỂM */
+
 function renderLedger() {
   const target = $('#ledgerList');
   if (!target) return;
@@ -236,6 +252,8 @@ function renderLedger() {
     );
   }).join('') || '<p>Chưa có lịch sử.</p>';
 }
+
+/* ẢNH VÀ VIDEO */
 
 function renderContent() {
   const target = $('#contentList');
@@ -264,6 +282,8 @@ function renderContent() {
   }).join('') || '<p>Chưa có nội dung.</p>';
 }
 
+/* THÔNG BÁO */
+
 function renderNotices() {
   const target = $('#noticesList');
   if (!target) return;
@@ -274,6 +294,8 @@ function renderNotices() {
     `<button class="secondary" onclick="deleteNotice(${Number(item.id)})">Xóa</button>`
   )).join('') || '<p>Chưa có thông báo.</p>';
 }
+
+/* HỖ TRỢ */
 
 function renderIncidents() {
   const target = $('#incidentsList');
@@ -289,6 +311,8 @@ function renderIncidents() {
   )).join('') || '<p>Chưa có yêu cầu hỗ trợ.</p>';
 }
 
+/* YÊU CẦU MỚI NHẤT */
+
 function renderRecent() {
   const target = $('#recentRequests');
   if (!target) return;
@@ -299,33 +323,92 @@ function renderRecent() {
     </div>`
   ).join('') || '<p>Chưa có yêu cầu.</p>';
 }
-/* CỘNG TRỪ ĐIỂM */
+
+/* CỘNG / TRỪ ĐIỂM BẰNG TÊN THÀNH VIÊN */
 
 function bindPointForm(selector, action) {
   const form = $(selector);
   if (!form || form.dataset.bound === 'yes') return;
+
   form.dataset.bound = 'yes';
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
+
     if (busy) return;
 
     const fd = new FormData(form);
-    const user_id = String(fd.get('user_id') || '').trim();
+    const memberName = String(fd.get('user_id') || '').trim();
     const amount = Number(fd.get('amount'));
     const reason = String(fd.get('reason') || '').trim();
 
-    if (!user_id || !Number.isSafeInteger(Number(user_id)) || Number(user_id) <= 0) {
-      return msg('ID thành viên không hợp lệ.', true);
+    if (!memberName) {
+      return msg('Vui lòng nhập tên thành viên hoặc username.', true);
     }
 
     if (!Number.isSafeInteger(amount) || amount <= 0) {
-      return msg('Số điểm phải lớn hơn 0.', true);
+      return msg('Số điểm phải là số nguyên lớn hơn 0.', true);
     }
 
-    if (!reason) return msg('Vui lòng nhập lý do.', true);
+    if (!reason) {
+      return msg('Vui lòng nhập lý do.', true);
+    }
 
-    if (!confirm(`Xác nhận ${action === 'add' ? 'cộng' : 'trừ'} ${money(amount)} điểm cho thành viên ID ${user_id}?`)) return;
+    if (!Array.isArray(data?.users)) {
+      return msg('Chưa tải được danh sách thành viên. Hãy làm mới dữ liệu.', true);
+    }
+
+    const normalize = value =>
+      String(value || '').trim().toLocaleLowerCase('vi');
+
+    const searchName = normalize(memberName);
+    const users = data.users;
+
+    // Ưu tiên username chính xác
+    let matches = users.filter(user =>
+      normalize(user.username) === searchName
+    );
+
+    // Nếu không có username trùng, tìm theo họ tên
+    if (matches.length === 0) {
+      matches = users.filter(user =>
+        normalize(user.full_name) === searchName
+      );
+    }
+
+    if (matches.length === 0) {
+      return msg(
+        'Không tìm thấy thành viên. Hãy nhập đúng username hoặc họ tên.',
+        true
+      );
+    }
+
+    if (matches.length > 1) {
+      return msg(
+        'Có nhiều thành viên trùng họ tên. Vui lòng nhập username chính xác.',
+        true
+      );
+    }
+
+    const user = matches[0];
+    const user_id = Number(user.id);
+
+    if (!Number.isSafeInteger(user_id) || user_id <= 0) {
+      return msg('Không xác định được ID thành viên.', true);
+    }
+
+    const actionText = action === 'add' ? 'cộng' : 'trừ';
+    const displayName = user.full_name || user.username;
+
+    const confirmed = confirm(
+      `Xác nhận ${actionText} ${money(amount)} điểm?\n\n` +
+      `Tên thành viên: ${displayName}\n` +
+      `Username: @${user.username}\n` +
+      `ID: ${user_id}\n` +
+      `Lý do: ${reason}`
+    );
+
+    if (!confirmed) return;
 
     busy = true;
     setBusy(form, true);
@@ -334,12 +417,20 @@ function bindPointForm(selector, action) {
     try {
       const result = await api(`/api/admin/points/${action}`, {
         method: 'POST',
-        body: JSON.stringify({ user_id, amount, reason })
+        body: JSON.stringify({
+          user_id,
+          amount,
+          reason
+        })
       });
 
       form.reset();
+
       await load();
-      msg(`${result.message || 'Giao dịch thành công.'} Số dư mới: ${money(result.points)} điểm.`);
+
+      msg(
+        `${result.message || 'Giao dịch thành công.'} Số dư mới: ${money(result.points)} điểm.`
+      );
     } catch (error) {
       msg(error.message, true);
     } finally {
@@ -349,7 +440,7 @@ function bindPointForm(selector, action) {
   });
 }
 
-/* UPLOAD ẢNH */
+/* TẢI ẢNH LÊN */
 
 async function uploadImage(file) {
   if (!file) return '';
@@ -372,7 +463,10 @@ async function uploadImage(file) {
     body: form
   });
 
-  if (!result.url) throw new Error('Máy chủ không trả về đường dẫn ảnh.');
+  if (!result.url) {
+    throw new Error('Máy chủ không trả về đường dẫn ảnh.');
+  }
+
   return result.url;
 }
 
@@ -381,6 +475,7 @@ async function uploadImage(file) {
 function bindImagePreview() {
   const input = $('#contentImageFile');
   if (!input || input.dataset.bound === 'yes') return;
+
   input.dataset.bound = 'yes';
 
   input.addEventListener('change', event => {
@@ -407,7 +502,8 @@ function bindImagePreview() {
 
     reader.onload = () => {
       preview.hidden = false;
-      preview.innerHTML = `<img src="${reader.result}" alt="Xem trước ảnh" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px">`;
+      preview.innerHTML =
+        `<img src="${reader.result}" alt="Xem trước ảnh" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px">`;
     };
 
     reader.readAsDataURL(file);
@@ -419,6 +515,7 @@ function bindImagePreview() {
 function bindContentForm() {
   const form = $('#contentForm');
   if (!form || form.dataset.bound === 'yes') return;
+
   form.dataset.bound = 'yes';
 
   form.addEventListener('submit', async event => {
@@ -464,12 +561,14 @@ function bindContentForm() {
       form.reset();
 
       const preview = $('#contentImagePreview');
+
       if (preview) {
         preview.hidden = true;
         preview.innerHTML = '';
       }
 
       await load();
+
       msg(`Đã lưu nội dung thành công. Mã nội dung: ${result.id || ''}`);
     } catch (error) {
       msg(`Không lưu được: ${error.message}`, true);
@@ -480,18 +579,21 @@ function bindContentForm() {
   });
 }
 
-/* THÔNG BÁO */
+/* ĐĂNG THÔNG BÁO */
 
 function bindNoticeForm() {
   const form = $('#noticeForm');
   if (!form || form.dataset.bound === 'yes') return;
+
   form.dataset.bound = 'yes';
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
+
     if (busy) return;
 
     const fd = new FormData(form);
+
     busy = true;
     setBusy(form, true);
 
@@ -506,6 +608,7 @@ function bindNoticeForm() {
 
       form.reset();
       await load();
+
       msg('Đã đăng thông báo.');
     } catch (error) {
       msg(error.message, true);
@@ -540,25 +643,42 @@ window.closeEdit = () => {
 /* SỬA THÀNH VIÊN */
 
 window.editMember = id => {
-  const user = (data?.users || []).find(item => Number(item.id) === Number(id));
+  const user = (data?.users || []).find(
+    item => Number(item.id) === Number(id)
+  );
+
   if (!user) return;
 
   openEdit('Chỉnh sửa thành viên', `
     <label>Họ tên</label>
     <input name="full_name" value="${esc(user.full_name)}">
+
     <label>Số điện thoại</label>
     <input name="phone" value="${esc(user.phone)}">
+
     <label>Email</label>
     <input name="email" value="${esc(user.email)}">
+
     <label>Ngân hàng</label>
     <input name="bank_name" value="${esc(user.bank_name)}">
+
     <label>Chủ tài khoản</label>
     <input name="account_name" value="${esc(user.account_name)}">
+
     <label>Số tài khoản</label>
     <input name="account_number" value="${esc(user.account_number)}">
+
     <p>Điểm hiện tại: <b>${money(user.points)}</b></p>
-    <label><input name="locked" type="checkbox" ${user.locked ? 'checked' : ''}> Khóa tài khoản</label>
-    <label><input name="frozen" type="checkbox" ${user.frozen ? 'checked' : ''}> Đóng băng tài khoản</label>
+
+    <label>
+      <input name="locked" type="checkbox" ${user.locked ? 'checked' : ''}>
+      Khóa tài khoản
+    </label>
+
+    <label>
+      <input name="frozen" type="checkbox" ${user.frozen ? 'checked' : ''}>
+      Đóng băng tài khoản
+    </label>
   `, async values => {
     await api(`/api/admin/users/${id}/profile`, {
       method: 'PUT',
@@ -591,7 +711,10 @@ window.editMember = id => {
 /* SỬA NỘI DUNG */
 
 window.editContent = id => {
-  const item = (data?.content || []).find(x => Number(x.id) === Number(id));
+  const item = (data?.content || []).find(
+    x => Number(x.id) === Number(id)
+  );
+
   if (!item) return;
 
   openEdit('Sửa nội dung', `
@@ -612,23 +735,32 @@ window.editContent = id => {
 
     <label>Tiêu đề</label>
     <input name="title" value="${esc(item.title)}" required maxlength="150">
+
     <label>Mô tả</label>
     <textarea name="body" rows="3">${esc(item.body)}</textarea>
+
     <label>Chọn ảnh mới</label>
     <input name="image_file" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+
     <div id="editImagePreview" class="upload-preview">
       ${item.image_url ? `<img src="${esc(item.image_url)}" alt="Ảnh hiện tại">` : ''}
     </div>
+
     <label>Đường dẫn ảnh</label>
     <input name="image_url" value="${esc(item.image_url)}">
+
     <label>Đường dẫn video</label>
     <input name="video_url" value="${esc(item.video_url)}">
+
     <label>Liên kết</label>
     <input name="link_url" value="${esc(item.link_url)}">
   `, async values => {
     const file = $('#editFields [name="image_file"]')?.files?.[0];
 
-    if (file) values.image_url = await uploadImage(file);
+    if (file) {
+      values.image_url = await uploadImage(file);
+    }
+
     delete values.image_file;
 
     await api(`/api/admin/content/${id}`, {
@@ -641,6 +773,12 @@ window.editContent = id => {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    if (!file.type.startsWith('image/')) {
+      msg('File được chọn không phải ảnh.', true);
+      event.target.value = '';
+      return;
+    }
+
     if (file.size > 5 * 1024 * 1024) {
       msg('Ảnh tối đa 5 MB.', true);
       event.target.value = '';
@@ -648,10 +786,16 @@ window.editContent = id => {
     }
 
     const reader = new FileReader();
+
     reader.onload = () => {
       const preview = $('#editImagePreview');
-      if (preview) preview.innerHTML = `<img src="${reader.result}" alt="Xem trước ảnh">`;
+
+      if (preview) {
+        preview.innerHTML =
+          `<img src="${reader.result}" alt="Xem trước ảnh">`;
+      }
     };
+
     reader.readAsDataURL(file);
   });
 };
@@ -662,7 +806,10 @@ window.deleteContent = async id => {
   if (!confirm('Bạn chắc chắn muốn xóa nội dung này?')) return;
 
   try {
-    await api(`/api/admin/content/${id}`, { method: 'DELETE' });
+    await api(`/api/admin/content/${id}`, {
+      method: 'DELETE'
+    });
+
     await load();
     msg('Đã xóa nội dung.');
   } catch (error) {
@@ -670,17 +817,24 @@ window.deleteContent = async id => {
   }
 };
 
+/* XÓA THÔNG BÁO */
+
 window.deleteNotice = async id => {
   if (!confirm('Xóa thông báo này?')) return;
 
   try {
-    await api(`/api/admin/notices/${id}`, { method: 'DELETE' });
+    await api(`/api/admin/notices/${id}`, {
+      method: 'DELETE'
+    });
+
     await load();
     msg('Đã xóa thông báo.');
   } catch (error) {
     msg(error.message, true);
   }
 };
+
+/* XỬ LÝ YÊU CẦU */
 
 window.requestAction = async (id, action) => {
   if (!confirm('Bạn chắc chắn muốn thực hiện thao tác này?')) return;
@@ -690,6 +844,7 @@ window.requestAction = async (id, action) => {
       method: 'POST',
       body: JSON.stringify({ action })
     });
+
     await load();
     msg('Đã xử lý yêu cầu.');
   } catch (error) {
@@ -697,12 +852,15 @@ window.requestAction = async (id, action) => {
   }
 };
 
+/* CẬP NHẬT HỖ TRỢ */
+
 window.incidentStatus = async (id, status) => {
   try {
     await api(`/api/admin/incidents/${id}`, {
       method: 'PATCH',
       body: JSON.stringify({ status })
     });
+
     await load();
     msg('Đã cập nhật trạng thái.');
   } catch (error) {
@@ -719,22 +877,28 @@ function bindSearch() {
   $('#requestFilter')?.addEventListener('change', renderRequests);
 }
 
-/* KHỞI TẠO - CHỈ GẮN SỰ KIỆN MỘT LẦN */
+/* GẮN SỰ KIỆN */
 
 function initAdminEvents() {
   if (initialized) return;
+
   initialized = true;
 
   $$('.admin-tabs button').forEach(button => {
-    button.addEventListener('click', () => tab(button.dataset.tab));
+    button.addEventListener('click', () => {
+      tab(button.dataset.tab);
+    });
   });
 
   $('#editForm')?.addEventListener('submit', async event => {
     event.preventDefault();
+
     if (!editing || busy) return;
 
     const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form).entries());
+    const values = Object.fromEntries(
+      new FormData(form).entries()
+    );
 
     busy = true;
     setBusy(form, true);
@@ -742,8 +906,10 @@ function initAdminEvents() {
 
     try {
       await editing(values);
+
       closeEdit();
       await load();
+
       msg('Đã lưu thay đổi thành công.');
     } catch (error) {
       msg(error.message, true);
@@ -757,11 +923,12 @@ function initAdminEvents() {
   bindContentForm();
   bindNoticeForm();
   bindSearch();
+
   bindPointForm('#addPointsForm', 'add');
   bindPointForm('#subtractPointsForm', 'subtract');
 }
 
-/* KHỞI ĐỘNG */
+/* KHỞI ĐỘNG ADMIN */
 
 async function startAdmin() {
   try {
@@ -775,7 +942,9 @@ async function startAdmin() {
     }
 
     await load();
+
     tab('dashboard');
+
     msg('Đã kết nối trung tâm quản trị ONNIGHTT.');
   } catch (error) {
     msg(`Không thể tải quản trị: ${error.message}`, true);
@@ -783,7 +952,9 @@ async function startAdmin() {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', startAdmin, { once: true });
+  document.addEventListener('DOMContentLoaded', startAdmin, {
+    once: true
+  });
 } else {
   startAdmin();
 }
