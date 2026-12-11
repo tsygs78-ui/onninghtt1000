@@ -19,12 +19,6 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 const db = new Database(path.join(DATA_DIR, "onnightt.sqlite"));
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
-// Add profile columns safely for existing databases.
-const userColumns = new Set(db.prepare("PRAGMA table_info(users)").all().map(c => c.name));
-for (const [name, type] of [["full_name", "TEXT DEFAULT ''"], ["phone", "TEXT DEFAULT ''"], ["email", "TEXT DEFAULT ''"]]) {
-  if (!userColumns.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
-}
-
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
  id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL,
@@ -67,6 +61,12 @@ CREATE TABLE IF NOT EXISTS ledger (
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 `);
+
+// Add profile columns safely only after the users table exists.
+const userColumns = new Set(db.prepare("PRAGMA table_info(users)").all().map(c => c.name));
+for (const [name, type] of [["full_name", "TEXT DEFAULT ''"], ["phone", "TEXT DEFAULT ''"], ["email", "TEXT DEFAULT ''"]]) {
+  if (!userColumns.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+}
 
 const adminName = process.env.ADMIN_USERNAME || "admin";
 const adminPass = process.env.ADMIN_PASSWORD || "";
