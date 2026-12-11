@@ -7,20 +7,28 @@ const bcrypt = require("bcryptjs");
 const helmet = require("helmet");
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
+const multer = require("multer");
 
 const app = express();
-app.set("trust proxy", 1);
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 fs.mkdirSync(DATA_DIR, { recursive: true });
+const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 const db = new Database(path.join(DATA_DIR, "onnightt.sqlite"));
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
+// Add profile columns safely for existing databases.
+const userColumns = new Set(db.prepare("PRAGMA table_info(users)").all().map(c => c.name));
+for (const [name, type] of [["full_name", "TEXT DEFAULT ''"], ["phone", "TEXT DEFAULT ''"], ["email", "TEXT DEFAULT ''"]]) {
+  if (!userColumns.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+}
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
  id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL,
- password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member',
+ password_hash TEXT NOT NULL, full_name TEXT DEFAULT '', phone TEXT DEFAULT '', email TEXT DEFAULT '', role TEXT NOT NULL DEFAULT 'member',
  points INTEGER NOT NULL DEFAULT 0, money_balance INTEGER NOT NULL DEFAULT 0,
  locked INTEGER NOT NULL DEFAULT 0, frozen INTEGER NOT NULL DEFAULT 0,
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -94,10 +102,11 @@ app.use(session({
 }));
 app.use((req,res,next)=>{ if(req.path === "/admin.html") return res.redirect("/admin"); next(); });
 app.use(express.static(path.join(__dirname, "public"), { index: false }));
+app.use("/uploads", express.static(UPLOAD_DIR, { fallthrough: false, maxAge: "7d" }));
 
 function currentUser(req) {
   if (!req.session.userId) return null;
-  return db.prepare("SELECT id,username,role,points,money_balance,locked,frozen,created_at FROM users WHERE id=?")
+  return db.prepare("SELECT id,username,full_name,phone,email,role,points,money_balance,locked,frozen,created_at FROM users WHERE id=?")
     .get(req.session.userId) || null;
 }
 function auth(req,res,next) {
@@ -139,10 +148,12 @@ app.get("/api/me",(req,res)=>{
 });
 app.post("/api/register",(req,res)=>{
  const username=clean(req.body.username,30), password=String(req.body.password||"");
+ const fullName=clean(req.body.full_name,100), phone=clean(req.body.phone,30), email=clean(req.body.email,150);
  if(!/^[a-zA-Z0-9_.-]{4,30}$/.test(username)) return res.status(400).json({error:"Tên tài khoản 4–30 ký tự, chỉ dùng chữ, số, dấu chấm, gạch dưới hoặc gạch ngang."});
  if(password.length<10) return res.status(400).json({error:"Mật khẩu phải có ít nhất 10 ký tự."});
+ if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({error:"Email không hợp lệ."});
  try{
-  const info=db.prepare("INSERT INTO users(username,password_hash) VALUES(?,?)").run(username,bcrypt.hashSync(password,12));
+  const info=db.prepare("INSERT INTO users(username,password_hash,full_name,phone,email) VALUES(?,?,?,?,?)").run(username,bcrypt.hashSync(password,12),fullName,phone,email);
   req.session.userId=info.lastInsertRowid; res.json({ok:true});
  }catch(e){res.status(400).json({error:"Tên tài khoản đã tồn tại."});}
 });
@@ -220,11 +231,13 @@ app.post("/api/incident",auth,(req,res)=>{
 
 app.get("/api/admin/overview",auth,admin,(req,res)=>{
  res.json({
-  users:db.prepare("SELECT id,username,role,points,money_balance,locked,frozen,created_at FROM users ORDER BY id DESC").all(),
+  users:db.prepare("SELECT u.id,u.username,u.full_name,u.phone,u.email,u.role,u.points,u.money_balance,u.locked,u.frozen,u.created_at,COALESCE(b.bank_name, '') AS bank_name,COALESCE(b.account_name, '') AS account_name,COALESCE(b.account_number, '') AS account_number FROM users u LEFT JOIN bank_accounts b ON b.user_id=u.id ORDER BY u.id DESC").all(),
   requests:db.prepare("SELECT r.*,u.username FROM requests r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC").all(),
   incidents:db.prepare("SELECT * FROM incidents ORDER BY id DESC").all(),
   notices:db.prepare("SELECT * FROM notices ORDER BY id DESC").all(),
-  content:db.prepare("SELECT * FROM content_items ORDER BY section,id DESC").all()
+  content:db.prepare("SELECT * FROM content_items ORDER BY section,id DESC").all(),
+  votes:db.prepare("SELECT v.*,u.username FROM votes v JOIN users u ON u.id=v.user_id ORDER BY v.id DESC LIMIT 500").all(),
+  ledger:db.prepare("SELECT l.*,u.username FROM ledger l JOIN users u ON u.id=l.user_id ORDER BY l.id DESC LIMIT 500").all()
  });
 });
 app.patch("/api/admin/users/:id",auth,admin,(req,res)=>{
@@ -245,6 +258,14 @@ app.patch("/api/admin/users/:id/password",auth,admin,(req,res)=>{
  if(password.length<10)return res.status(400).json({error:"Mật khẩu mới phải có ít nhất 10 ký tự."});
  const result=db.prepare("UPDATE users SET password_hash=? WHERE id=?").run(bcrypt.hashSync(password,12),id);
  if(!result.changes)return res.status(404).json({error:"Không tìm thấy thành viên."});
+ res.json({ok:true});
+});
+app.put("/api/admin/users/:id/profile",auth,admin,(req,res)=>{
+ const id=positiveInt(req.params.id);
+ if(!db.prepare("SELECT id FROM users WHERE id=?").get(id))return res.status(404).json({error:"Không tìm thấy thành viên."});
+ const fullName=clean(req.body.full_name,100), phone=clean(req.body.phone,30), email=clean(req.body.email,150);
+ if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({error:"Email không hợp lệ."});
+ db.prepare("UPDATE users SET full_name=?,phone=?,email=? WHERE id=?").run(fullName,phone,email,id);
  res.json({ok:true});
 });
 app.put("/api/admin/users/:id/bank",auth,admin,(req,res)=>{
@@ -283,6 +304,24 @@ app.post("/api/admin/notices",auth,admin,(req,res)=>{
 });
 app.delete("/api/admin/notices/:id",auth,admin,(req,res)=>{
  db.prepare("DELETE FROM notices WHERE id=?").run(positiveInt(req.params.id));res.json({ok:true});
+});
+const imageUpload = multer({
+ storage: multer.memoryStorage(),
+ limits: { fileSize: 5 * 1024 * 1024 },
+ fileFilter: (req,file,cb) => {
+  const allowed = ["image/jpeg","image/png","image/webp","image/gif"];
+  cb(allowed.includes(file.mimetype) ? null : new Error("Chỉ chấp nhận ảnh JPG, PNG, WEBP hoặc GIF."), allowed.includes(file.mimetype));
+ }
+});
+app.post("/api/admin/upload",auth,admin,(req,res)=>{
+ imageUpload.single("image")(req,res,err=>{
+  if(err)return res.status(400).json({error:err.message || "Không thể tải ảnh."});
+  if(!req.file)return res.status(400).json({error:"Vui lòng chọn ảnh."});
+  const ext = ({"image/jpeg":".jpg","image/png":".png","image/webp":".webp","image/gif":".gif"})[req.file.mimetype];
+  const name = crypto.randomBytes(16).toString("hex") + ext;
+  fs.writeFileSync(path.join(UPLOAD_DIR,name),req.file.buffer);
+  res.json({ok:true,url:"/uploads/"+name});
+ });
 });
 app.post("/api/admin/content",auth,admin,(req,res)=>{
  const section=clean(req.body.section,20),title=clean(req.body.title,150);
