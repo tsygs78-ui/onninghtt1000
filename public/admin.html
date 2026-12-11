@@ -49,6 +49,9 @@ body{background:var(--bg);color:#eef5ff}
 input,textarea,select{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
+.link-help{padding:13px;border:1px solid #164b79;background:#0c1c31;border-radius:12px;color:#b9cbe2;font-size:13px;line-height:1.6}
+.link-status{display:inline-block;padding:5px 9px;border-radius:20px;background:#123d32;color:#56e6b0;font-size:12px}
+.link-status.off{background:#45202c;color:#ff9aaa}
 @media(min-width:700px){
 .admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -69,7 +72,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div class="admin-intro">
 <p class="eyebrow">ONNIGHTT CONTROL CENTER</p>
 <h1>Quản trị hệ thống</h1>
-<p class="muted">Quản lý thành viên, điểm, giao dịch, hình ảnh và video website.</p>
+<p class="muted">Quản lý thành viên, điểm, giao dịch, hình ảnh, video và liên kết website.</p>
 </div>
 
 <div class="admin-stats" id="adminStats"></div>
@@ -85,6 +88,7 @@ button:disabled{opacity:.6;cursor:wait}
 <button type="button" data-tab="votes"><span>◇</span><b>Quản lý Vote</b><small>Lịch sử bình chọn</small></button>
 <button type="button" data-tab="ledger"><span>◷</span><b>Lịch sử điểm</b><small>Biến động cộng trừ</small></button>
 <button type="button" data-tab="content"><span>▧</span><b>Ảnh & video</b><small>Trang chủ và danh mục</small></button>
+<button type="button" data-tab="links"><span>↗</span><b>Quản lý liên kết</b><small>Thêm, sửa, bật / tắt link</small></button>
 <button type="button" data-tab="notices"><span>♢</span><b>Thông báo</b><small>Nội dung gửi thành viên</small></button>
 <button type="button" data-tab="incidents"><span>?</span><b>Hỗ trợ / sự cố</b><small>Yêu cầu thành viên</small></button>
 </nav>
@@ -113,9 +117,7 @@ button:disabled{opacity:.6;cursor:wait}
 <section id="points" class="admin-section" hidden>
 <h2>Điều chỉnh điểm thành viên</h2>
 <p class="muted">Nhập tên thành viên hoặc username. Hệ thống tự tìm tài khoản và hiển thị xác nhận trước khi điều chỉnh.</p>
-
 <div class="admin-point-grid">
-
 <div class="point-card add">
 <h3>＋ CỘNG ĐIỂM</h3>
 <form id="addPointsForm" class="admin-form">
@@ -128,7 +130,6 @@ button:disabled{opacity:.6;cursor:wait}
 <button type="submit" class="primary">Xác nhận cộng điểm</button>
 </form>
 </div>
-
 <div class="point-card subtract">
 <h3>－ TRỪ ĐIỂM</h3>
 <form id="subtractPointsForm" class="admin-form">
@@ -141,7 +142,6 @@ button:disabled{opacity:.6;cursor:wait}
 <button type="submit" class="primary">Xác nhận trừ điểm</button>
 </form>
 </div>
-
 </div>
 <p class="muted">Lịch sử điều chỉnh điểm xem tại mục Lịch sử điểm.</p>
 </section>
@@ -190,7 +190,6 @@ button:disabled{opacity:.6;cursor:wait}
 <div class="panel">
 <p>Thêm nội dung cho trang chủ, tỉnh thành, thành viên nổi bật, rạp phim và hỗ trợ. Chọn đúng vị trí hiển thị.</p>
 </div>
-
 <form id="contentForm" class="panel admin-form">
 <h3>＋ Thêm ảnh / video mới</h3>
 <label>Vị trí hiển thị</label>
@@ -216,9 +215,52 @@ button:disabled{opacity:.6;cursor:wait}
 <input name="video_url" type="url" placeholder="https://...">
 <label>Đường dẫn liên kết</label>
 <input name="link_url" type="url" placeholder="https://...">
+<label>Trạng thái liên kết</label>
+<select name="link_enabled">
+<option value="1">Bật liên kết</option>
+<option value="0">Tắt liên kết</option>
+</select>
 <button type="submit" class="primary">Lưu nội dung</button>
 </form>
 <div id="contentList" class="stack"></div>
+</section>
+
+<section id="links" class="admin-section" hidden>
+<h2>Quản lý liên kết website</h2>
+<div class="link-help">
+<strong>QUẢN LÝ TẬP TRUNG</strong><br>
+Tạo và quản lý liên kết cho banner, ảnh trang chủ, video giới thiệu, tỉnh thành, thành viên nổi bật, rạp phim và hỗ trợ.<br>
+Khi tắt liên kết, hình ảnh và nội dung vẫn được hiển thị; chỉ thao tác mở liên kết bị vô hiệu hóa.
+</div>
+
+<form id="linkForm" class="panel admin-form" style="margin-top:14px">
+<h3>＋ Thêm liên kết mới</h3>
+<label>Loại nội dung / vị trí</label>
+<select name="section" required>
+<option value="home_banner">Banner trang chủ</option>
+<option value="home_gallery">Ảnh trang chủ</option>
+<option value="intro">Video giới thiệu</option>
+<option value="city">Tỉnh thành</option>
+<option value="featured">Thành viên nổi bật</option>
+<option value="cinema">Rạp phim</option>
+<option value="support">Nhóm chat / Hỗ trợ</option>
+</select>
+<label>Tên liên kết</label>
+<input name="title" required maxlength="150" placeholder="Ví dụ: Hà Nội, Rạp phim, Nhóm hỗ trợ...">
+<label>Địa chỉ liên kết</label>
+<input name="link_url" type="url" required placeholder="https://...">
+<label>Trạng thái</label>
+<select name="link_enabled">
+<option value="1">Bật liên kết</option>
+<option value="0">Tắt liên kết</option>
+</select>
+<button type="submit" class="primary">Thêm liên kết</button>
+</form>
+
+<h3>Danh sách liên kết</h3>
+<div id="linksList" class="stack">
+<p class="muted">Đang tải danh sách liên kết...</p>
+</div>
 </section>
 
 <section id="notices" class="admin-section" hidden>
