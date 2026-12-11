@@ -1,12 +1,18 @@
 
 'use strict';
 
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
+/* =====================================
+   ONNIGHTT ADMIN - BẢN HOÀN THIỆN
+   PHẦN 1/2
+===================================== */
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
 
 let data = null;
 let editing = null;
 let busy = false;
+let initialized = false;
 
 async function api(url, options = {}) {
   const isForm = options.body instanceof FormData;
@@ -43,11 +49,10 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
 
 function msg(text, error = false) {
   const el = $('#adminMsg');
+  if (!el) return;
 
-  if (el) {
-    el.textContent = text;
-    el.style.color = error ? '#ff8099' : '#19d5ff';
-  }
+  el.textContent = text;
+  el.style.color = error ? '#ff8099' : '#19d5ff';
 }
 
 function money(value) {
@@ -75,7 +80,11 @@ function setBusy(form, value) {
 
 function tab(name) {
   const section = document.getElementById(name);
-  if (!section) return;
+
+  if (!section) {
+    msg(`Không tìm thấy mục ${name}.`, true);
+    return;
+  }
 
   $$('.admin-tabs button').forEach(button => {
     button.classList.toggle('active', button.dataset.tab === name);
@@ -86,16 +95,21 @@ function tab(name) {
   });
 }
 
-$$('.admin-tabs button').forEach(button => {
-  button.addEventListener('click', () => tab(button.dataset.tab));
-});
-
-window.refreshAdmin = () => load().catch(error => msg(error.message, true));
+window.refreshAdmin = async () => {
+  try {
+    msg('Đang làm mới dữ liệu...');
+    await load();
+    msg('Đã làm mới dữ liệu.');
+  } catch (error) {
+    msg(error.message, true);
+  }
+};
 
 /* TẢI DỮ LIỆU */
 
 async function load() {
-  data = await api('/api/admin/overview');
+  const result = await api('/api/admin/overview');
+  data = result;
 
   renderStats();
   renderUsers();
@@ -107,22 +121,26 @@ async function load() {
   renderNotices();
   renderIncidents();
   renderRecent();
+
+  return data;
 }
+
+/* TỔNG QUAN */
 
 function renderStats() {
   const target = $('#adminStats');
   if (!target) return;
 
-  const users = data.users || [];
-  const requests = data.requests || [];
+  const users = data?.users || [];
+  const requests = data?.requests || [];
 
   target.innerHTML = [
     ['Thành viên', users.length],
     ['Yêu cầu chờ', requests.filter(x => x.status === 'pending').length],
-    ['Nội dung', (data.content || []).length],
-    ['Yêu cầu hỗ trợ', (data.incidents || []).length]
+    ['Nội dung', (data?.content || []).length],
+    ['Yêu cầu hỗ trợ', (data?.incidents || []).length]
   ].map(([name, value]) =>
-    `<div><small>${name}</small><h2>${money(value)}</h2></div>`
+    `<div><small>${esc(name)}</small><h2>${money(value)}</h2></div>`
   ).join('');
 }
 
@@ -134,7 +152,7 @@ function renderUsers() {
 
   const query = ($('#userSearch')?.value || '').toLowerCase();
 
-  const users = (data.users || []).filter(user =>
+  const users = (data?.users || []).filter(user =>
     `${user.id} ${user.username} ${user.full_name || ''}`
       .toLowerCase().includes(query)
   );
@@ -149,13 +167,15 @@ function renderUsers() {
   )).join('') || '<p>Không có thành viên.</p>';
 }
 
+/* NGÂN HÀNG */
+
 function renderBanks() {
   const target = $('#banksList');
   if (!target) return;
 
   const query = ($('#bankSearch')?.value || '').toLowerCase();
 
-  const users = (data.users || []).filter(user =>
+  const users = (data?.users || []).filter(user =>
     `${user.full_name || ''} ${user.username || ''} ${user.bank_name || ''} ${user.account_name || ''} ${user.account_number || ''}`
       .toLowerCase().includes(query)
   );
@@ -177,7 +197,7 @@ function renderRequests() {
 
   const filter = $('#requestFilter')?.value || 'all';
 
-  const requests = (data.requests || []).filter(item =>
+  const requests = (data?.requests || []).filter(item =>
     filter === 'all' || item.status === filter
   );
 
@@ -205,7 +225,7 @@ function renderVotes() {
 
   const query = ($('#voteSearch')?.value || '').toLowerCase();
 
-  const votes = (data.votes || []).filter(item =>
+  const votes = (data?.votes || []).filter(item =>
     JSON.stringify(item).toLowerCase().includes(query)
   );
 
@@ -225,7 +245,7 @@ function renderLedger() {
   const target = $('#ledgerList');
   if (!target) return;
 
-  target.innerHTML = (data.ledger || []).map(item => {
+  target.innerHTML = (data?.ledger || []).map(item => {
     const amount = Number(item.amount || 0);
 
     return card(
@@ -239,13 +259,13 @@ function renderLedger() {
   }).join('') || '<p>Chưa có lịch sử.</p>';
 }
 
-/* NỘI DUNG ẢNH VIDEO */
+/* ẢNH VÀ VIDEO */
 
 function renderContent() {
   const target = $('#contentList');
   if (!target) return;
 
-  target.innerHTML = (data.content || []).map(item => {
+  target.innerHTML = (data?.content || []).map(item => {
     const image = item.image_url
       ? `<img src="${esc(item.image_url)}" alt=""
           style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:8px">`
@@ -274,7 +294,7 @@ function renderNotices() {
   const target = $('#noticesList');
   if (!target) return;
 
-  target.innerHTML = (data.notices || []).map(item => card(
+  target.innerHTML = (data?.notices || []).map(item => card(
     item.title,
     `<p>${esc(item.body)}</p>`,
     `<button class="secondary" onclick="deleteNotice(${Number(item.id)})">Xóa</button>`
@@ -287,7 +307,7 @@ function renderIncidents() {
   const target = $('#incidentsList');
   if (!target) return;
 
-  target.innerHTML = (data.incidents || []).map(item => card(
+  target.innerHTML = (data?.incidents || []).map(item => card(
     `Yêu cầu #${item.id}`,
     `<p>Thành viên: ${esc(item.username || item.user_id)}</p>
      <p>${esc(item.message)}</p>
@@ -301,7 +321,7 @@ function renderRecent() {
   const target = $('#recentRequests');
   if (!target) return;
 
-  target.innerHTML = (data.requests || []).slice(0, 5).map(item =>
+  target.innerHTML = (data?.requests || []).slice(0, 5).map(item =>
     `<div class="panel">
       Yêu cầu #${esc(item.id)} · ${esc(item.status)} · ${money(item.amount)} điểm
     </div>`
@@ -336,9 +356,7 @@ function bindPointForm(selector, action) {
 
     if (!reason) return msg('Vui lòng nhập lý do.', true);
 
-    const label = action === 'add' ? 'cộng' : 'trừ';
-
-    if (!confirm(`Xác nhận ${label} ${money(amount)} điểm cho thành viên ID ${user_id}?`)) {
+    if (!confirm(`Xác nhận ${action === 'add' ? 'cộng' : 'trừ'} ${money(amount)} điểm cho thành viên ID ${user_id}?`)) {
       return;
     }
 
@@ -354,7 +372,6 @@ function bindPointForm(selector, action) {
 
       form.reset();
       await load();
-
       msg(`${result.message || 'Giao dịch thành công.'} Số dư mới: ${money(result.points)} điểm.`);
     } catch (error) {
       msg(error.message, true);
@@ -368,15 +385,27 @@ function bindPointForm(selector, action) {
 bindPointForm('#addPointsForm', 'add');
 bindPointForm('#subtractPointsForm', 'subtract');
 
+/* PHẦN 2 TIẾP THEO */
+
+/* =====================================
+   ONNIGHTT ADMIN - PHẦN 2/2
+===================================== */
+
 /* HỘP CHỈNH SỬA */
 
 function openEdit(title, fields, onSave) {
   const dialog = $('#editDialog');
-  if (!dialog) return msg('Không tìm thấy hộp chỉnh sửa.', true);
+
+  if (!dialog) {
+    msg('Không tìm thấy hộp chỉnh sửa.', true);
+    return;
+  }
 
   editing = onSave;
+
   $('#editTitle').textContent = title;
   $('#editFields').innerHTML = fields;
+
   dialog.showModal();
 }
 
@@ -413,7 +442,7 @@ $('#editForm')?.addEventListener('submit', async event => {
 /* SỬA THÀNH VIÊN */
 
 window.editMember = id => {
-  const user = (data.users || []).find(item => Number(item.id) === id);
+  const user = (data?.users || []).find(item => Number(item.id) === Number(id));
   if (!user) return;
 
   openEdit('Chỉnh sửa thành viên', `
@@ -519,7 +548,7 @@ async function uploadImage(file) {
 /* SỬA NỘI DUNG */
 
 window.editContent = id => {
-  const item = (data.content || []).find(x => Number(x.id) === id);
+  const item = (data?.content || []).find(x => Number(x.id) === Number(id));
   if (!item) return;
 
   openEdit('Sửa nội dung', `
@@ -574,9 +603,7 @@ window.editContent = id => {
     });
   });
 
-  const fileInput = $('#editFields [name="image_file"]');
-
-  fileInput?.addEventListener('change', event => {
+  $('#editFields [name="image_file"]')?.addEventListener('change', event => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -646,137 +673,207 @@ window.incidentStatus = async (id, status) => {
 
 /* XEM TRƯỚC ẢNH THÊM MỚI */
 
-$('#contentImageFile')?.addEventListener('change', event => {
-  const file = event.target.files?.[0];
-  const preview = $('#contentImagePreview');
+function bindImagePreview() {
+  const input = $('#contentImageFile');
 
-  if (!file || !preview) return;
+  if (!input || input.dataset.bound === 'yes') return;
+  input.dataset.bound = 'yes';
 
-  if (file.size > 5 * 1024 * 1024) {
-    msg('Ảnh tối đa 5 MB.', true);
-    event.target.value = '';
-    preview.hidden = true;
-    preview.innerHTML = '';
-    return;
-  }
+  input.addEventListener('change', event => {
+    const file = event.target.files?.[0];
+    const preview = $('#contentImagePreview');
 
-  if (!file.type.startsWith('image/')) {
-    msg('Vui lòng chọn file ảnh hợp lệ.', true);
-    event.target.value = '';
-    return;
-  }
+    if (!file || !preview) return;
 
-  const reader = new FileReader();
+    if (!file.type.startsWith('image/')) {
+      msg('Vui lòng chọn file ảnh hợp lệ.', true);
+      event.target.value = '';
+      return;
+    }
 
-  reader.onload = () => {
-    preview.hidden = false;
-    preview.innerHTML = `<img src="${reader.result}" alt="Xem trước ảnh">`;
-  };
+    if (file.size > 5 * 1024 * 1024) {
+      msg('Ảnh tối đa 5 MB.', true);
+      event.target.value = '';
+      preview.hidden = true;
+      preview.innerHTML = '';
+      return;
+    }
 
-  reader.readAsDataURL(file);
-});
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      preview.hidden = false;
+      preview.innerHTML = `<img src="${reader.result}" alt="Xem trước ảnh" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px">`;
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
 
 /* THÊM NỘI DUNG */
 
-$('#contentForm')?.addEventListener('submit', async event => {
-  event.preventDefault();
+function bindContentForm() {
+  const form = $('#contentForm');
 
-  if (busy) return;
+  if (!form || form.dataset.bound === 'yes') return;
+  form.dataset.bound = 'yes';
 
-  const form = event.currentTarget;
-  const fd = new FormData(form);
-  const file = fd.get('image_file');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
 
-  const section = String(fd.get('section') || '');
-  const title = String(fd.get('title') || '').trim();
+    if (busy) return;
 
-  if (!section || !title) {
-    return msg('Vui lòng chọn vị trí và nhập tiêu đề.', true);
-  }
+    const fd = new FormData(form);
+    const file = fd.get('image_file');
 
-  busy = true;
-  setBusy(form, true);
+    const section = String(fd.get('section') || '').trim();
+    const title = String(fd.get('title') || '').trim();
 
-  try {
-    let image_url = String(fd.get('image_url') || '').trim();
-
-    if (file && file.size > 0) {
-      image_url = await uploadImage(file);
+    if (!section || !title) {
+      msg('Vui lòng chọn vị trí và nhập tiêu đề.', true);
+      return;
     }
 
-    msg('Đang lưu nội dung...');
+    busy = true;
+    setBusy(form, true);
 
-    const result = await api('/api/admin/content', {
-      method: 'POST',
-      body: JSON.stringify({
-        section,
-        title,
-        body: String(fd.get('body') || ''),
-        image_url,
-        video_url: String(fd.get('video_url') || ''),
-        link_url: String(fd.get('link_url') || '')
-      })
-    });
+    try {
+      let image_url = String(fd.get('image_url') || '').trim();
 
-    form.reset();
+      if (file && file.size > 0) {
+        image_url = await uploadImage(file);
+      }
 
-    const preview = $('#contentImagePreview');
-    if (preview) {
-      preview.hidden = true;
-      preview.innerHTML = '';
+      msg('Đang lưu nội dung...');
+
+      const result = await api('/api/admin/content', {
+        method: 'POST',
+        body: JSON.stringify({
+          section,
+          title,
+          body: String(fd.get('body') || ''),
+          image_url,
+          video_url: String(fd.get('video_url') || ''),
+          link_url: String(fd.get('link_url') || '')
+        })
+      });
+
+      form.reset();
+
+      const preview = $('#contentImagePreview');
+      if (preview) {
+        preview.hidden = true;
+        preview.innerHTML = '';
+      }
+
+      await load();
+
+      msg(`Đã lưu nội dung thành công. Mã nội dung: ${result.id || ''}`);
+    } catch (error) {
+      msg(`Không lưu được: ${error.message}`, true);
+    } finally {
+      busy = false;
+      setBusy(form, false);
     }
-
-    await load();
-
-    msg(`Đã lưu nội dung thành công. Mã nội dung: ${result.id || ''}`);
-  } catch (error) {
-    msg(`Không lưu được: ${error.message}`, true);
-  } finally {
-    busy = false;
-    setBusy(form, false);
-  }
-});
+  });
+}
 
 /* THÊM THÔNG BÁO */
 
-$('#noticeForm')?.addEventListener('submit', async event => {
-  event.preventDefault();
+function bindNoticeForm() {
+  const form = $('#noticeForm');
 
-  const form = event.currentTarget;
-  const fd = new FormData(form);
+  if (!form || form.dataset.bound === 'yes') return;
+  form.dataset.bound = 'yes';
 
-  setBusy(form, true);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
 
-  try {
-    await api('/api/admin/notices', {
-      method: 'POST',
-      body: JSON.stringify({
-        title: fd.get('title'),
-        body: fd.get('body')
-      })
-    });
+    if (busy) return;
 
-    form.reset();
-    await load();
-    msg('Đã đăng thông báo.');
-  } catch (error) {
-    msg(error.message, true);
-  } finally {
-    setBusy(form, false);
-  }
-});
+    const fd = new FormData(form);
+
+    busy = true;
+    setBusy(form, true);
+
+    try {
+      await api('/api/admin/notices', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: fd.get('title'),
+          body: fd.get('body')
+        })
+      });
+
+      form.reset();
+      await load();
+      msg('Đã đăng thông báo.');
+    } catch (error) {
+      msg(error.message, true);
+    } finally {
+      busy = false;
+      setBusy(form, false);
+    }
+  });
+}
 
 /* TÌM KIẾM */
 
-$('#userSearch')?.addEventListener('input', renderUsers);
-$('#bankSearch')?.addEventListener('input', renderBanks);
-$('#voteSearch')?.addEventListener('input', renderVotes);
-$('#requestFilter')?.addEventListener('change', renderRequests);
+function bindSearch() {
+  $('#userSearch')?.addEventListener('input', renderUsers);
+  $('#bankSearch')?.addEventListener('input', renderBanks);
+  $('#voteSearch')?.addEventListener('input', renderVotes);
+  $('#requestFilter')?.addEventListener('change', renderRequests);
+}
+
+/* KHỞI TẠO SỰ KIỆN */
+
+function initAdminEvents() {
+  if (initialized) return;
+  initialized = true;
+
+  $$('.admin-tabs button').forEach(button => {
+    button.addEventListener('click', () => tab(button.dataset.tab));
+  });
+
+  $('#editForm')?.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    if (!editing || busy) return;
+
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
+
+    busy = true;
+    setBusy(form, true);
+
+    try {
+      await editing(values);
+      closeEdit();
+      await load();
+      msg('Đã lưu thay đổi thành công.');
+    } catch (error) {
+      msg(error.message, true);
+    } finally {
+      busy = false;
+      setBusy(form, false);
+    }
+  });
+
+  bindImagePreview();
+  bindContentForm();
+  bindNoticeForm();
+  bindSearch();
+  bindPointForm('#addPointsForm', 'add');
+  bindPointForm('#subtractPointsForm', 'subtract');
+}
 
 /* KHỞI ĐỘNG */
 
 async function startAdmin() {
   try {
+    initAdminEvents();
+
     const session = await api('/api/me');
 
     if (session.user?.role !== 'admin') {
@@ -786,15 +883,15 @@ async function startAdmin() {
 
     await load();
     tab('dashboard');
+
     msg('Đã kết nối trung tâm quản trị ONNIGHTT.');
   } catch (error) {
-    msg(error.message, true);
-    location.href = '/login.html';
+    msg(`Không thể tải quản trị: ${error.message}`, true);
   }
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', startAdmin);
+  document.addEventListener('DOMContentLoaded', startAdmin, { once: true });
 } else {
   startAdmin();
 }
