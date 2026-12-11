@@ -22,7 +22,20 @@ function renderRecent(){$('#recentRequests').innerHTML=data.requests.filter(x=>x
 function openEdit(title,fields,onSave){editing=onSave;$('#editTitle').textContent=title;$('#editFields').innerHTML=fields;$('#editDialog').showModal();}
 window.closeEdit=()=>$('#editDialog').close();
 $('#editFields').addEventListener('change',e=>{if(e.target.id==='editImageFile'){const f=e.target.files[0],box=$('#editImagePreview');if(!f){box.hidden=true;return;}const url=URL.createObjectURL(f);box.hidden=false;box.innerHTML=`<img class=\"content-thumb\" src=\"${url}\" alt=\"Xem trước ảnh mới\">`;}});
-$('#editForm').addEventListener('submit',console.log('Đã kết nối form nội dung'); async e=>{e.preventDefault();if(!editing)return;const fd=new FormData(e.target);const file=fd.get('image_file');const values=Object.fromEntries(fd.entries());delete values.image_file;try{await editing(values,file);closeEdit();await load();msg('Đã lưu thay đổi.')}catch(x){msg(x.message)}});
+$('#editForm').addEventListener('submit',async e=>{
+e.preventDefault();
+if(!editing)return;
+const fd=new FormData(e.target);
+const file=fd.get('image_file');
+const values=Object.fromEntries(fd.entries());
+delete values.image_file;
+try{
+await editing(values,file);
+closeEdit();
+await load();
+msg('Đã lưu thay đổi.');
+}catch(x){msg(x.message)}
+});
 window.editMember=id=>{const u=data.users.find(x=>x.id===id);if(!u)return;openEdit('Sửa đầy đủ: '+u.username,`<label>Tên đăng nhập</label><input value="${esc(u.username)}" disabled><label>Ngày tạo tài khoản</label><input value="${esc(date(u.created_at))}" disabled><label>Họ và tên</label><input name="full_name" maxlength="100" value="${esc(u.full_name||'')}"><label>Số điện thoại</label><input name="phone" maxlength="30" value="${esc(u.phone||'')}"><label>Email</label><input name="email" type="email" maxlength="150" value="${esc(u.email||'')}"><label>Điểm hiện tại</label><input name="points" type="number" min="0" step="1" value="${u.points}" required><label>Số dư ví</label><input value="${fmt(u.money_balance)}" disabled><label>Ngân hàng</label><input name="bank_name" maxlength="100" value="${esc(u.bank_name||'')}"><label>Chủ tài khoản</label><input name="account_name" maxlength="100" value="${esc(u.account_name||'')}"><label>Số tài khoản</label><input name="account_number" maxlength="50" value="${esc(u.account_number||'')}"><label>Trạng thái khóa</label><select name="locked"><option value="0" ${!u.locked?'selected':''}>Hoạt động</option><option value="1" ${u.locked?'selected':''}>Khóa đăng nhập</option></select><label>Trạng thái đóng băng</label><select name="frozen"><option value="0" ${!u.frozen?'selected':''}>Không đóng băng</option><option value="1" ${u.frozen?'selected':''}>Đóng băng</option></select><p class="muted">Điều chỉnh điểm được ghi vào lịch sử biến động. Không nhập PIN, mật khẩu hoặc OTP ngân hàng.</p>`,async v=>{await api(`/api/admin/users/${id}/profile`,{method:'PUT',body:JSON.stringify({full_name:v.full_name,phone:v.phone,email:v.email})});await api(`/api/admin/users/${id}/bank`,{method:'PUT',body:JSON.stringify({bank_name:v.bank_name,account_name:v.account_name,account_number:v.account_number})});await api(`/api/admin/users/${id}`,{method:'PATCH',body:JSON.stringify({points:Number(v.points),locked:v.locked==='1',frozen:v.frozen==='1'})});});};
 window.editBank=id=>{const u=data.users.find(x=>x.id===id);if(!u)return;openEdit('Sửa ngân hàng · '+u.username,`<label>Tên ngân hàng</label><input name="bank_name" maxlength="100" value="${esc(u.bank_name||'')}" required placeholder="Ví dụ: Vietcombank"><label>Tên chủ tài khoản</label><input name="account_name" maxlength="100" value="${esc(u.account_name||'')}" required><label>Số tài khoản</label><input name="account_number" maxlength="50" inputmode="numeric" value="${esc(u.account_number||'')}" required><p class="muted">Kiểm tra chính xác từng ký tự trước khi lưu. Không nhập PIN, mật khẩu hoặc OTP ngân hàng.</p>`,v=>api(`/api/admin/users/${id}/bank`,{method:'PUT',body:JSON.stringify(v)}));};
 window.resetPassword=async id=>{const password=prompt('Nhập mật khẩu tạm mới (ít nhất 10 ký tự). Gửi riêng cho chủ tài khoản qua kênh an toàn.');if(!password)return;try{await api(`/api/admin/users/${id}/password`,{method:'PATCH',body:JSON.stringify({password})});msg('Đã đặt mật khẩu mới.')}catch(e){msg(e.message)}};
