@@ -7,219 +7,601 @@
 <meta name="theme-color" content="#070b16">
 <title>ONNIGHTT</title>
 <link rel="stylesheet" href="/style.css">
+
 <style>
-:root{--bg:#070b16;--panel:#101a2c;--line:#203653;--blue:#168cff;--cyan:#19d5ff;--muted:#91a6c2}
+:root{
+  --bg:#070b16;
+  --panel:#101a2c;
+  --line:#203653;
+  --blue:#168cff;
+  --cyan:#19d5ff;
+  --muted:#91a6c2;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -10%,#12325b,transparent 42%),var(--bg);color:#f3f8ff;font-family:Arial,sans-serif;padding-bottom:90px}
-.topbar{position:sticky;top:0;z-index:20;padding:16px;background:#080f1df2;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:22px;font-weight:900;letter-spacing:2px;color:white;text-decoration:none}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% -10%,#12325b,transparent 42%),var(--bg);
+  color:#f3f8ff;
+  font-family:Arial,sans-serif;
+  padding-bottom:90px;
+}
+.topbar{
+  position:sticky;top:0;z-index:20;padding:16px;
+  background:#080f1df2;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.brand{
+  font-size:22px;font-weight:900;letter-spacing:2px;
+  color:white;text-decoration:none;
+}
 .brand span{color:var(--cyan)}
 .main{max-width:1000px;margin:auto;padding:15px}
 .page{display:none}
 .page.active{display:block}
-.hero{padding:45px 18px;text-align:center;border:1px solid #1d5a91;border-radius:22px;background:radial-gradient(circle at 50% 0,#1264a9,transparent 65%),linear-gradient(145deg,#102d50,#0b1427);box-shadow:0 12px 40px #00152c66}
+.hero{
+  padding:45px 18px;text-align:center;border:1px solid #1d5a91;
+  border-radius:22px;
+  background:radial-gradient(circle at 50% 0,#1264a9,transparent 65%),linear-gradient(145deg,#102d50,#0b1427);
+  box-shadow:0 12px 40px #00152c66;
+}
 .eyebrow{color:var(--cyan);font-size:11px;letter-spacing:4px;font-weight:bold}
-.hero h1{font-size:clamp(36px,9vw,58px);letter-spacing:5px;margin:12px 0;text-shadow:0 0 24px #168cff88}
+.hero h1{
+  font-size:clamp(36px,9vw,58px);letter-spacing:5px;
+  margin:12px 0;text-shadow:0 0 24px #168cff88;
+}
 .slogan{font-weight:bold}
 .muted{color:var(--muted);font-size:13px;line-height:1.6}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 0 13px}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:25px 0 13px;
+}
 .section-head h2{font-size:19px;margin:0}
-.panel,.item-card{background:linear-gradient(145deg,#111e33,#0b1424);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.panel,.item-card{
+  background:linear-gradient(145deg,#111e33,#0b1424);
+  border:1px solid var(--line);border-radius:16px;
+  padding:16px;margin-bottom:12px;
+}
 .item-card h3{font-size:16px;margin:6px 0}
 .item-card p{font-size:13px;color:#b7c8dd;line-height:1.6}
-.item-card img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0}
+.item-card img{
+  width:100%;max-height:260px;object-fit:cover;
+  border-radius:12px;margin:10px 0;
+}
 .stack{display:flex;flex-direction:column;gap:10px}
 #homeBanner .panel{padding:0;overflow:hidden}
 #homeBanner img{width:100%;display:block;object-fit:cover}
 #homeGallery .four-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#homeGallery .feature-card{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#homeGallery .feature-card{
+  overflow:hidden;border:1px solid var(--line);
+  border-radius:14px;background:var(--panel);
+}
 #homeGallery .feature-card img{width:100%;height:125px;object-fit:cover}
 #homeGallery .feature-card>div{padding:10px}
-.video-placeholder{min-height:150px;display:flex;align-items:center;justify-content:center;border-radius:13px;background:linear-gradient(135deg,#102c4c,#080e1a);color:var(--cyan);text-align:center;padding:15px}
+.video-placeholder{
+  min-height:150px;display:flex;align-items:center;
+  justify-content:center;border-radius:13px;
+  background:linear-gradient(135deg,#102c4c,#080e1a);
+  color:var(--cyan);text-align:center;padding:15px;
+}
 #introVideo iframe{width:100%;display:block;border:0}
 .four-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.feature-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.feature-card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;overflow:hidden;
+}
 .feature-card img{width:100%;height:110px;object-fit:cover}
 .feature-card>div{padding:10px}
 .feature-card p{font-size:12px;color:var(--muted)}
-.map-card{display:flex;justify-content:space-between;align-items:center;padding:20px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(120deg,#102b49,#10172b);margin:15px 0 25px}
-.map-shape{font-size:19px;font-weight:900;color:var(--cyan);text-align:center;padding:16px;border:1px solid #168cff88;border-radius:40% 60% 45% 55%}
-.vote-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
-.group-btn,.choices button{padding:13px 5px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:white;font-weight:bold}
-.group-btn.selected,.choices button.selected{border-color:var(--cyan);background:#10375a;color:var(--cyan)}
+.map-card{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px;border:1px solid var(--line);border-radius:17px;
+  background:linear-gradient(120deg,#102b49,#10172b);
+  margin:15px 0 25px;
+}
+.map-shape{
+  font-size:19px;font-weight:900;color:var(--cyan);
+  text-align:center;padding:16px;border:1px solid #168cff88;
+  border-radius:40% 60% 45% 55%;
+}
+.vote-groups{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:9px;margin:15px 0;
+}
+.group-btn,.choices button{
+  padding:13px 5px;border:1px solid var(--line);
+  border-radius:11px;background:var(--panel);
+  color:white;font-weight:bold;
+}
+.group-btn.selected,.choices button.selected{
+  border-color:var(--cyan);background:#10375a;color:var(--cyan);
+}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
 .balance{color:var(--cyan);font-size:23px;font-weight:bold;margin:10px 0}
 label{display:block;color:#b7c8dd;font-size:13px;margin:12px 0 7px}
-input,textarea{width:100%;min-height:44px;padding:12px;color:white;background:#080f1d;border:1px solid var(--line);border-radius:10px;outline:none}
+input,textarea{
+  width:100%;min-height:44px;padding:12px;color:white;
+  background:#080f1d;border:1px solid var(--line);
+  border-radius:10px;outline:none;
+}
 input:focus,textarea:focus{border-color:var(--cyan)}
-.primary,.secondary,.logout-wide{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;cursor:pointer}
+.primary,.secondary,.logout-wide{
+  border:0;border-radius:10px;padding:13px 16px;
+  font-weight:bold;cursor:pointer;
+}
 .primary{color:white;background:linear-gradient(100deg,#0877e8,#13b8ef)}
 .secondary{color:white;background:#1a2b43;border:1px solid #315174}
 .wide{width:100%;margin-top:12px}
 .message{font-size:13px;color:var(--cyan)}
 .success{color:#42e6ae}
-.account-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+.account-summary{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;
+}
 .account-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:15px}
-.account-option{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
-.account-option summary{min-height:57px;display:flex;align-items:center;gap:12px;padding:14px;list-style:none;cursor:pointer;font-size:14px;font-weight:bold}
+.account-option{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;overflow:hidden;
+}
+.account-option summary{
+  min-height:57px;display:flex;align-items:center;gap:12px;
+  padding:14px;list-style:none;cursor:pointer;font-size:14px;font-weight:bold;
+}
 .account-option summary::-webkit-details-marker{display:none}
 .option-icon{color:var(--cyan);font-size:20px;width:25px}
 .chevron{margin-left:auto;color:var(--cyan)}
 .account-option[open] summary{border-bottom:1px solid var(--line)}
 .option-content{padding:14px}
-.logout-wide{width:100%;margin-top:20px;background:#3b1726;border:1px solid #8b3451;color:#ff9ab0}
-.admin-link{display:block;text-align:center;padding:14px;margin-top:12px;border:1px solid var(--blue);border-radius:11px}
-.bottom-nav{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#080f1df5;border-top:1px solid var(--line)}
-.nav-item{border:0;background:transparent;color:#8296b1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:51px}
+.logout-wide{
+  width:100%;margin-top:20px;background:#3b1726;
+  border:1px solid #8b3451;color:#ff9ab0;
+}
+.admin-link{
+  display:block;text-align:center;padding:14px;margin-top:12px;
+  border:1px solid var(--blue);border-radius:11px;
+}
+.bottom-nav{
+  position:fixed;z-index:30;left:0;right:0;bottom:0;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:8px 5px calc(8px + env(safe-area-inset-bottom));
+  background:#080f1df5;border-top:1px solid var(--line);
+}
+.nav-item{
+  border:0;background:transparent;color:#8296b1;
+  display:flex;flex-direction:column;align-items:center;
+  gap:4px;min-height:51px;
+}
 .nav-item span{font-size:22px}
 .nav-item small{font-size:10px}
 .nav-item.active{color:var(--cyan)}
-@media(min-width:650px){.main{padding:25px}.hero{padding:60px}.four-grid{grid-template-columns:repeat(4,1fr)}#homeGallery .four-grid{grid-template-columns:repeat(3,1fr)}.account-grid{grid-template-columns:1fr 1fr}.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(650px,100%);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
+
+/* TỈNH THÀNH ONNIGHTT */
+.city-intro{
+  padding:27px 15px;text-align:center;border-radius:18px;
+  border:1px solid #1768ae;
+  background:radial-gradient(circle at top,#174d85,#0b1427 72%);
+  box-shadow:0 0 20px #087bff22;
+}
+.city-intro h1{
+  margin:8px 0;color:#72caff;font-size:29px;
+  text-shadow:0 0 15px #168cff;
+}
+.city-intro p{color:#b7d9fa;font-size:13px}
+.region-shortcuts{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;margin:16px 0 24px;
+}
+.region-shortcuts a{
+  text-align:center;text-decoration:none;color:white;
+  background:#102747;border:1px solid #176bc9;
+  border-radius:10px;padding:12px 4px;
+  font-size:11px;font-weight:bold;
+}
+.region-section{margin:25px 0}
+.region-title{
+  color:#69c4ff;font-size:19px;
+  border-left:4px solid #168cff;padding-left:11px;
+  margin:0 0 13px;
+}
+.region-cover{
+  height:105px;border-radius:13px;margin-bottom:12px;
+  background-size:cover;background-position:center;
+  border:1px solid #2868a4;position:relative;overflow:hidden;
+}
+.region-cover:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#061225dd,#06122522);
+}
+.region-cover span{
+  position:absolute;z-index:1;left:15px;bottom:13px;
+  color:white;font-size:18px;font-weight:900;
+  text-shadow:0 2px 8px #000;
+}
+.cover-north{
+  background-image:url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80");
+}
+.cover-central{
+  background-image:url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=80");
+}
+.cover-south{
+  background-image:url("https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1000&q=80");
+}
+.province-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+}
+.province-card{
+  min-width:0;overflow:hidden;text-decoration:none;color:white;
+  border:1px solid #1c4c79;border-radius:12px;
+  background:linear-gradient(145deg,#142b4a,#0a1323);
+}
+.province-card .province-photo{
+  height:65px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#174b78,#101b31);
+  color:#8edaff;font-size:25px;
+}
+.province-card .province-name{
+  display:block;padding:10px 7px 3px;
+  font-size:13px;font-weight:bold;text-align:center;
+}
+.province-card .province-more{
+  display:block;text-align:center;padding:5px 5px 10px;
+  font-size:10px;color:#69c4ff;font-weight:bold;
+}
+.province-card:active{border-color:var(--cyan)}
+.city-dynamic-area{
+  margin-top:28px;padding-top:10px;border-top:1px solid var(--line);
+}
+.chat-panel{
+  margin-top:25px;padding:18px 14px;border-radius:16px;
+  border:1px solid #176bc9;
+  background:linear-gradient(145deg,#142c4e,#090f1d);
+}
+.chat-panel h2{font-size:19px;color:#70c9ff}
+.chat-panel p{font-size:13px;color:#b7c8dd;line-height:1.6}
+.chat-action{
+  display:block;text-align:center;text-decoration:none;
+  padding:14px;margin:12px 0;border-radius:10px;
+  color:white;font-size:13px;font-weight:bold;
+  background:linear-gradient(100deg,#075bce,#174c9a);
+  border:1px solid #328fff;
+}
+.chat-action.contact{
+  background:linear-gradient(100deg,#123d66,#146a91);
+}
+.chat-note{font-size:11px;color:#829bb9;text-align:center}
+@media(min-width:650px){
+  .main{padding:25px}
+  .hero{padding:60px}
+  .four-grid{grid-template-columns:repeat(4,1fr)}
+  #homeGallery .four-grid{grid-template-columns:repeat(3,1fr)}
+  .account-grid{grid-template-columns:1fr 1fr}
+  .province-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bottom-nav{
+    left:50%;right:auto;transform:translateX(-50%);
+    width:min(650px,100%);border:1px solid var(--line);
+    border-bottom:0;border-radius:16px 16px 0 0;
+  }
+}
 </style>
 </head>
+
 <body>
 
 <header class="topbar">
-<a href="/" class="brand">ONNIGHTT<span>◆</span></a>
-<div class="muted" id="hello">Thành viên</div>
+  <a href="/" class="brand">ONNIGHTT<span>◆</span></a>
+  <div class="muted" id="hello">Thành viên</div>
 </header>
 
 <main class="main">
 
+<!-- TRANG CHỦ -->
 <section class="page active" id="home">
-<div id="homeBanner"></div>
-<div class="hero">
-<p class="eyebrow">WELCOME TO</p>
-<h1>ONNIGHTT</h1>
-<p class="slogan">Đẳng cấp – Uy tín – Bền vững</p>
-<p class="muted">Bảo mật – An toàn – Trải nghiệm</p>
-</div>
-<div id="homeGallery"></div>
-<div class="section-head"><h2>Thông báo mới</h2></div>
-<div id="notices" class="stack"></div>
-<div class="section-head"><h2>Video giới thiệu ONNIGHTT</h2></div>
-<div class="panel"><div id="introVideo" class="video-placeholder">Admin có thể cập nhật video giới thiệu.</div></div>
+  <div id="homeBanner"></div>
+
+  <div class="hero">
+    <p class="eyebrow">WELCOME TO</p>
+    <h1>ONNIGHTT</h1>
+    <p class="slogan">Đẳng cấp – Uy tín – Bền vững</p>
+    <p class="muted">Bảo mật – An toàn – Trải nghiệm</p>
+  </div>
+
+  <div id="homeGallery"></div>
+
+  <div class="section-head"><h2>Thông báo mới</h2></div>
+  <div id="notices" class="stack"></div>
+
+  <div class="section-head"><h2>Video giới thiệu ONNIGHTT</h2></div>
+  <div class="panel">
+    <div id="introVideo" class="video-placeholder">
+      Admin có thể cập nhật video giới thiệu.
+    </div>
+  </div>
 </section>
 
+<!-- VOTE -->
 <section class="page" id="vote">
-<div class="section-head"><h2>Vote</h2></div>
-<div class="vote-groups">
-<button class="group-btn selected" data-group="1">VOTE 1</button>
-<button class="group-btn" data-group="2">VOTE 2</button>
-<button class="group-btn" data-group="3">VOTE 3</button>
-</div>
-<div class="panel">
-<h2>Chọn nội dung</h2>
-<div class="choices">
-<button data-choice="SEXY">SEXY</button>
-<button data-choice="LADY">LADY</button>
-<button data-choice="GREAT">GREAT</button>
-<button data-choice="COOL">COOL</button>
-</div>
-<label>Số dư khả dụng</label>
-<div class="balance" id="available">0 điểm</div>
-<label for="voteAmount">Số điểm muốn Vote</label>
-<input id="voteAmount" type="number" min="1" placeholder="Nhập số điểm">
-<p class="muted">Còn lại dự kiến: <b id="remaining">0</b> điểm</p>
-<button id="confirmVote" class="primary wide">Xác nhận Vote</button>
-<p id="voteMessage" class="message"></p>
-</div>
+  <div class="section-head"><h2>Vote</h2></div>
+
+  <div class="vote-groups">
+    <button class="group-btn selected" data-group="1">VOTE 1</button>
+    <button class="group-btn" data-group="2">VOTE 2</button>
+    <button class="group-btn" data-group="3">VOTE 3</button>
+  </div>
+
+  <div class="panel">
+    <h2>Chọn nội dung</h2>
+    <div class="choices">
+      <button data-choice="SEXY">SEXY</button>
+      <button data-choice="LADY">LADY</button>
+      <button data-choice="GREAT">GREAT</button>
+      <button data-choice="COOL">COOL</button>
+    </div>
+
+    <label>Số dư khả dụng</label>
+    <div class="balance" id="available">0 điểm</div>
+
+    <label for="voteAmount">Số điểm muốn Vote</label>
+    <input id="voteAmount" type="number" min="1" placeholder="Nhập số điểm">
+
+    <p class="muted">Còn lại dự kiến: <b id="remaining">0</b> điểm</p>
+    <button id="confirmVote" class="primary wide">Xác nhận Vote</button>
+    <p id="voteMessage" class="message"></p>
+  </div>
 </section>
 
+<!-- TỈNH THÀNH -->
 <section class="page" id="cities">
-<div class="section-head"><h2>Tỉnh thành</h2></div>
-<div class="map-card"><div><h2>Bản đồ Việt Nam</h2><p class="muted">Khu vực giao lưu thành viên</p></div><div class="map-shape">VIỆT<br>NAM</div></div>
-<div class="section-head"><h2>Thành viên nổi bật</h2></div>
-<div id="featured" class="four-grid"></div>
-<div class="section-head"><h2>Danh sách tỉnh thành</h2></div>
-<div id="citiesList" class="stack"></div>
+
+  <div class="city-intro">
+    <p class="eyebrow">ONNIGHTT COMMUNITY</p>
+    <h1>34 TỈNH THÀNH</h1>
+    <p>Kết nối cộng đồng trên khắp Việt Nam</p>
+  </div>
+
+  <div class="region-shortcuts">
+    <a href="#mien-bac">MIỀN BẮC</a>
+    <a href="#mien-trung">MIỀN TRUNG</a>
+    <a href="#mien-nam">MIỀN NAM</a>
+  </div>
+
+  <section class="region-section" id="mien-bac">
+    <h2 class="region-title">📍 MIỀN BẮC – 15 TỈNH, THÀNH</h2>
+    <div class="region-cover cover-north"><span>KHÁM PHÁ MIỀN BẮC</span></div>
+    <div class="province-grid" id="northProvinces"></div>
+  </section>
+
+  <section class="region-section" id="mien-trung">
+    <h2 class="region-title">📍 MIỀN TRUNG – 11 TỈNH, THÀNH</h2>
+    <div class="region-cover cover-central"><span>KHÁM PHÁ MIỀN TRUNG</span></div>
+    <div class="province-grid" id="centralProvinces"></div>
+  </section>
+
+  <section class="region-section" id="mien-nam">
+    <h2 class="region-title">📍 MIỀN NAM – 8 TỈNH, THÀNH</h2>
+    <div class="region-cover cover-south"><span>KHÁM PHÁ MIỀN NAM</span></div>
+    <div class="province-grid" id="southProvinces"></div>
+  </section>
+
+  <!-- Giữ vùng nội dung cũ để app.js tiếp tục nhận dữ liệu Admin -->
+  <div class="city-dynamic-area">
+    <div class="section-head"><h2>Thành viên nổi bật</h2></div>
+    <div id="featured" class="four-grid"></div>
+
+    <div class="section-head"><h2>Nội dung tỉnh thành từ Admin</h2></div>
+    <div id="citiesList" class="stack"></div>
+  </div>
+
+  <!-- TÂM SỰ - TRÒ CHUYỆN - LIÊN HỆ -->
+  <div class="chat-panel">
+    <p class="eyebrow">ONNIGHTT CONNECT</p>
+    <h2>💬 TÂM SỰ – TRÒ CHUYỆN</h2>
+    <p>
+      Không gian giao lưu, chia sẻ và trò chuyện
+      cùng cộng đồng ONNIGHTT.
+    </p>
+    <a id="chatLink" class="chat-action" href="#">
+      VÀO TÂM SỰ – TRÒ CHUYỆN ➜
+    </a>
+
+    <h2>☎ LIÊN HỆ – HỖ TRỢ</h2>
+    <p>
+      Kết nối với bộ phận hỗ trợ khi cần giải đáp
+      hoặc trợ giúp.
+    </p>
+    <a id="contactLink" class="chat-action contact" href="#">
+      LIÊN HỆ NGAY ➜
+    </a>
+    <p class="chat-note" id="linkNotice">
+      Liên kết sẽ được cập nhật khi có đường dẫn chính thức.
+    </p>
+  </div>
+
 </section>
 
+<!-- RẠP PHIM -->
 <section class="page" id="cinema">
-<div class="section-head"><h2>Rạp phim</h2></div>
-<div id="cinemaList" class="stack"></div>
+  <div class="section-head"><h2>Rạp phim</h2></div>
+  <div id="cinemaList" class="stack"></div>
 </section>
 
+<!-- TÀI KHOẢN -->
 <section class="page" id="account">
-<div class="section-head"><h2>Tài khoản</h2></div>
-<div class="panel account-summary">
-<div><span class="muted">Tên tài khoản</span><h2 id="username">—</h2><p class="muted" id="profileSummary">Thông tin cá nhân</p></div>
-<div><span class="muted">Số điểm hiện có</span><strong class="balance" id="points">0</strong></div>
-</div>
+  <div class="section-head"><h2>Tài khoản</h2></div>
 
-<div class="account-grid">
-<details class="account-option">
-<summary><span class="option-icon">＋</span>Nạp điểm<span class="chevron">⌄</span></summary>
-<div class="option-content">
-<p class="muted">Điểm được cộng sau khi Admin xác nhận.</p>
-<input id="depositAmount" type="number" min="1" placeholder="Số tiền / điểm yêu cầu">
-<input id="depositNote" placeholder="Nội dung chuyển khoản">
-<button id="depositBtn" class="primary wide">Gửi yêu cầu nạp</button>
-</div>
-</details>
+  <div class="panel account-summary">
+    <div>
+      <span class="muted">Tên tài khoản</span>
+      <h2 id="username">—</h2>
+      <p class="muted" id="profileSummary">Thông tin cá nhân</p>
+    </div>
+    <div>
+      <span class="muted">Số điểm hiện có</span>
+      <strong class="balance" id="points">0</strong>
+    </div>
+  </div>
 
-<details class="account-option">
-<summary><span class="option-icon">↗</span>Rút điểm<span class="chevron">⌄</span></summary>
-<div class="option-content">
-<input id="withdrawAmount" type="number" min="1" placeholder="Số điểm muốn rút">
-<button id="withdrawBtn" class="primary wide">Gửi yêu cầu rút điểm</button>
-</div>
-</details>
+  <div class="account-grid">
 
-<details class="account-option">
-<summary><span class="option-icon">▤</span>Liên kết ngân hàng<span class="chevron">⌄</span></summary>
-<div class="option-content">
-<input id="bankName" placeholder="Tên ngân hàng">
-<input id="accountName" placeholder="Tên chủ tài khoản">
-<input id="accountNumber" placeholder="Số tài khoản">
-<button id="saveBank" class="secondary wide">Lưu thông tin ngân hàng</button>
-<p id="bankMessage" class="message"></p>
-</div>
-</details>
+    <details class="account-option">
+      <summary><span class="option-icon">＋</span>Nạp điểm<span class="chevron">⌄</span></summary>
+      <div class="option-content">
+        <p class="muted">Điểm được cộng sau khi Admin xác nhận.</p>
+        <input id="depositAmount" type="number" min="1" placeholder="Số tiền / điểm yêu cầu">
+        <input id="depositNote" placeholder="Nội dung chuyển khoản">
+        <button id="depositBtn" class="primary wide">Gửi yêu cầu nạp</button>
+      </div>
+    </details>
 
-<details class="account-option">
-<summary><span class="option-icon">◷</span>Lịch sử giao dịch<span class="chevron">⌄</span></summary>
-<div class="option-content"><div id="history" class="stack"></div></div>
-</details>
+    <details class="account-option">
+      <summary><span class="option-icon">↗</span>Rút điểm<span class="chevron">⌄</span></summary>
+      <div class="option-content">
+        <input id="withdrawAmount" type="number" min="1" placeholder="Số điểm muốn rút">
+        <button id="withdrawBtn" class="primary wide">Gửi yêu cầu rút điểm</button>
+      </div>
+    </details>
 
-<details class="account-option">
-<summary><span class="option-icon">◇</span>Lịch sử Vote<span class="chevron">⌄</span></summary>
-<div class="option-content"><div id="voteHistory" class="stack"></div></div>
-</details>
+    <details class="account-option">
+      <summary><span class="option-icon">▤</span>Liên kết ngân hàng<span class="chevron">⌄</span></summary>
+      <div class="option-content">
+        <input id="bankName" placeholder="Tên ngân hàng">
+        <input id="accountName" placeholder="Tên chủ tài khoản">
+        <input id="accountNumber" placeholder="Số tài khoản">
+        <button id="saveBank" class="secondary wide">Lưu thông tin ngân hàng</button>
+        <p id="bankMessage" class="message"></p>
+      </div>
+    </details>
 
-<details class="account-option">
-<summary><span class="option-icon">♢</span>Thông báo<span class="chevron">⌄</span></summary>
-<div class="option-content"><div id="accountNotices" class="stack"></div></div>
-</details>
+    <details class="account-option">
+      <summary><span class="option-icon">◷</span>Lịch sử giao dịch<span class="chevron">⌄</span></summary>
+      <div class="option-content"><div id="history" class="stack"></div></div>
+    </details>
 
-<details class="account-option">
-<summary><span class="option-icon">?</span>Hỗ trợ<span class="chevron">⌄</span></summary>
-<div class="option-content">
-<textarea id="incidentMessage" rows="3" placeholder="Mô tả sự cố..."></textarea>
-<button id="sendIncident" class="secondary wide">Gửi hỗ trợ</button>
-<div id="supportLinks" class="stack"></div>
-</div>
-</details>
+    <details class="account-option">
+      <summary><span class="option-icon">◇</span>Lịch sử Vote<span class="chevron">⌄</span></summary>
+      <div class="option-content"><div id="voteHistory" class="stack"></div></div>
+    </details>
 
-<details class="account-option">
-<summary><span class="option-icon">⌑</span>Đổi mật khẩu<span class="chevron">⌄</span></summary>
-<div class="option-content"><p class="muted">Liên hệ Admin để được hỗ trợ đổi mật khẩu.</p></div>
-</details>
-</div>
+    <details class="account-option">
+      <summary><span class="option-icon">♢</span>Thông báo<span class="chevron">⌄</span></summary>
+      <div class="option-content"><div id="accountNotices" class="stack"></div></div>
+    </details>
 
-<button id="logout" class="logout-wide">ĐĂNG XUẤT</button>
-<a id="adminLink" class="admin-link" href="/admin" hidden>⚙ Mở trang quản trị Admin</a>
+    <details class="account-option">
+      <summary><span class="option-icon">?</span>Hỗ trợ<span class="chevron">⌄</span></summary>
+      <div class="option-content">
+        <textarea id="incidentMessage" rows="3" placeholder="Mô tả sự cố..."></textarea>
+        <button id="sendIncident" class="secondary wide">Gửi hỗ trợ</button>
+        <div id="supportLinks" class="stack"></div>
+      </div>
+    </details>
+
+    <details class="account-option">
+      <summary><span class="option-icon">⌑</span>Đổi mật khẩu<span class="chevron">⌄</span></summary>
+      <div class="option-content">
+        <p class="muted">Liên hệ Admin để được hỗ trợ đổi mật khẩu.</p>
+      </div>
+    </details>
+
+  </div>
+
+  <button id="logout" class="logout-wide">ĐĂNG XUẤT</button>
+  <a id="adminLink" class="admin-link" href="/admin" hidden>⚙ Mở trang quản trị Admin</a>
 </section>
+
 </main>
 
+<!-- THANH ĐIỀU HƯỚNG -->
 <nav class="bottom-nav" id="bottomNav">
-<button class="nav-item active" data-page="home"><span>⌂</span><small>Trang chủ</small></button>
-<button class="nav-item" data-page="vote"><span>◈</span><small>Vote</small></button>
-<button class="nav-item" data-page="cities"><span>⌖</span><small>Tỉnh thành</small></button>
-<button class="nav-item" data-page="cinema"><span>▣</span><small>Rạp phim</small></button>
-<button class="nav-item" data-page="account"><span>♙</span><small>Tài khoản</small></button>
+  <button class="nav-item active" data-page="home"><span>⌂</span><small>Trang chủ</small></button>
+  <button class="nav-item" data-page="vote"><span>◈</span><small>Vote</small></button>
+  <button class="nav-item" data-page="cities"><span>⌖</span><small>Tỉnh thành</small></button>
+  <button class="nav-item" data-page="cinema"><span>▣</span><small>Rạp phim</small></button>
+  <button class="nav-item" data-page="account"><span>♙</span><small>Tài khoản</small></button>
 </nav>
 
+<script>
+/* DANH SÁCH 34 TỈNH THÀNH */
+const onnProvinceRegions = [
+  {
+    target:"northProvinces",
+    names:[
+      "Bắc Ninh","Cao Bằng","Điện Biên","Hà Nội","Hải Phòng",
+      "Hưng Yên","Lai Châu","Lạng Sơn","Lào Cai","Ninh Bình",
+      "Phú Thọ","Quảng Ninh","Sơn La","Thái Nguyên","Tuyên Quang"
+    ]
+  },
+  {
+    target:"centralProvinces",
+    names:[
+      "Đà Nẵng","Đắk Lắk","Gia Lai","Hà Tĩnh","Khánh Hòa",
+      "Lâm Đồng","Nghệ An","Quảng Ngãi","Quảng Trị","Thanh Hóa","Huế"
+    ]
+  },
+  {
+    target:"southProvinces",
+    names:[
+      "An Giang","Cà Mau","Cần Thơ","Đồng Nai",
+      "Đồng Tháp","Tây Ninh","TP. Hồ Chí Minh","Vĩnh Long"
+    ]
+  }
+];
+
+onnProvinceRegions.forEach(region=>{
+  const container=document.getElementById(region.target);
+  if(!container)return;
+
+  container.innerHTML=region.names.map(name=>`
+    <a class="province-card" href="#"
+       data-province="${name.replace(/"/g,"&quot;")}">
+      <div class="province-photo">📍</div>
+      <span class="province-name">${name}</span>
+      <span class="province-more">KHÁM PHÁ ➜</span>
+    </a>
+  `).join("");
+});
+
+/* TẠM THỜI THÔNG BÁO KHI CHƯA CÓ TRANG CHI TIẾT TỈNH */
+document.querySelectorAll(".province-card").forEach(card=>{
+  card.addEventListener("click",event=>{
+    event.preventDefault();
+    alert("Bạn đã chọn "+card.dataset.province+
+      ". Nội dung chi tiết tỉnh thành sẽ được cập nhật.");
+  });
+});
+
+/* ĐIỀN LINK TÂM SỰ VÀ LIÊN HỆ VÀO ĐÂY KHI CÓ LINK THẬT */
+const ONN_CHAT_LINK="";
+const ONN_CONTACT_LINK="";
+
+const chatButton=document.getElementById("chatLink");
+const contactButton=document.getElementById("contactLink");
+const linkNotice=document.getElementById("linkNotice");
+
+if(ONN_CHAT_LINK){
+  chatButton.href=ONN_CHAT_LINK;
+  chatButton.target="_blank";
+  chatButton.rel="noopener";
+}
+if(ONN_CONTACT_LINK){
+  contactButton.href=ONN_CONTACT_LINK;
+  contactButton.target="_blank";
+  contactButton.rel="noopener";
+}
+if(ONN_CHAT_LINK && ONN_CONTACT_LINK){
+  linkNotice.textContent="Các liên kết đã được cập nhật.";
+}
+
+[chatButton,contactButton].forEach(button=>{
+  button.addEventListener("click",event=>{
+    if(button.getAttribute("href")==="#"){
+      event.preventDefault();
+      alert("Liên kết này chưa được cập nhật. Vui lòng bổ sung đường link.");
+    }
+  });
+});
+</script>
+
+<!-- GIỮ NGUYÊN FILE JAVASCRIPT CŨ CỦA WEBSITE -->
 <script src="/app.js"></script>
+
 </body>
 </html>
+
