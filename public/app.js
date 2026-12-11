@@ -6,10 +6,12 @@ function card(x){return `<article class="item-card"><h3>${esc(x.title)}</h3><p>$
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function attr(s){return esc(s).replace(/javascript:/gi,"")}
 function showPage(name){$$(".page").forEach(p=>p.classList.toggle("active",p.id===name));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));window.scrollTo(0,0)}
+// Chỉ mở một mục tài khoản tại một thời điểm; mặc định tất cả đều thu gọn.
+$$('.account-option').forEach(item=>item.addEventListener('toggle',()=>{if(item.open)$$('.account-option').forEach(other=>{if(other!==item)other.open=false})}));
 $$(".nav-item").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 async function refresh(){
  const d=await api("/api/me");me=d.user;if(!me){location.href="/login.html";return}
- $("#hello").textContent=me.username;$("#username").textContent=me.username;$("#points").textContent=money(me.points)+" điểm";$("#available").textContent=money(me.points)+" điểm";
+ $("#hello").textContent=me.username;$("#username").textContent=me.username;$("#profileSummary").textContent=[me.full_name,me.phone,me.email].filter(Boolean).join(" · ")||"Chưa cập nhật thông tin cá nhân";$("#points").textContent=money(me.points)+" điểm";$("#available").textContent=money(me.points)+" điểm";
  $("#adminLink").hidden=me.role!=="admin";
  content=await api("/api/content");
  $("#notices").innerHTML=content.notices.map(card).join("")||'<p class="muted">Chưa có thông báo.</p>';
@@ -22,7 +24,7 @@ async function refresh(){
  await loadBank(); await loadHistory();
 }
 async function loadBank(){const b=await api("/api/bank");$("#bankName").value=b.bank_name||"";$("#accountName").value=b.account_name||"";$("#accountNumber").value=b.account_number||""}
-async function loadHistory(){const h=await api("/api/history");let all=[...h.votes.map(x=>({...x,label:`Vote ${x.group_no} · ${x.choice}`,kind:"vote",amount:-x.points})),...h.requests.map(x=>({...x,label:`${x.kind==="deposit"?"Nạp điểm":"Rút điểm"} · ${x.status}`,kind:x.kind})),...h.ledger.map(x=>({...x,label:x.note||x.kind,kind:"ledger"}))].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));$("#history").innerHTML=all.map(x=>`<div class="item-card"><b>${esc(x.label)}</b><p>${money(x.amount)} · ${esc(x.created_at||"")}</p></div>`).join("")||'<p class="muted">Chưa có lịch sử.</p>'}
+async function loadHistory(){const h=await api("/api/history");let all=[...h.votes.map(x=>({...x,label:`Vote ${x.group_no} · ${x.choice}`,kind:"vote",amount:-x.points})),...h.requests.map(x=>({...x,label:`${x.kind==="deposit"?"Nạp điểm":"Rút điểm"} · ${x.status}`,kind:x.kind})),...h.ledger.map(x=>({...x,label:x.note||x.kind,kind:"ledger"}))].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));$("#history").innerHTML=all.filter(x=>x.kind!=="vote").map(x=>`<div class="item-card"><b>${esc(x.label)}</b><p>${money(x.amount)} · ${esc(x.created_at||"")}</p></div>`).join("")||'<p class="muted">Chưa có lịch sử giao dịch.</p>';$("#voteHistory").innerHTML=h.votes.map(x=>`<div class="item-card"><b>Vote ${esc(x.group_no)} · ${esc(x.choice)}</b><p>${money(x.points)} điểm · ${esc(x.created_at||"")}</p></div>`).join("")||'<p class="muted">Chưa có lịch sử Vote.</p>'}
 $$("[data-group]").forEach(b=>b.onclick=()=>{group=Number(b.dataset.group);$$("[data-group]").forEach(x=>x.classList.toggle("selected",x===b))});
 $$("[data-choice]").forEach(b=>b.onclick=()=>{choice=b.dataset.choice;$$("[data-choice]").forEach(x=>x.classList.toggle("selected",x===b))});
 $("#voteAmount").oninput=()=>$("#remaining").textContent=money(Math.max(0,(me?.points||0)-Number($("#voteAmount").value||0)));
