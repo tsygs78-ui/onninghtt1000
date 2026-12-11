@@ -1,4 +1,5 @@
 
+
 'use strict';
 
 const $ = s => document.querySelector(s);
@@ -48,17 +49,23 @@ function esc(value) {
 function safeUrl(value) {
   const url = String(value || '').trim();
 
-  if (/^https?:\/\//i.test(url) || /^\/uploads\/[a-zA-Z0-9._-]+$/.test(url)) {
+  if (/^https?:\/\/[^\s]+$/i.test(url) ||
+      /^\/uploads\/[a-zA-Z0-9._-]+$/.test(url)) {
     return esc(url);
   }
 
   return '';
 }
 
+function itemLink(item) {
+  if (Number(item.link_enabled) === 0) return '';
+  return safeUrl(item.link_url);
+}
+
 function card(item) {
   const image = safeUrl(item.image_url);
   const video = safeUrl(item.video_url);
-  const link = safeUrl(item.link_url);
+  const link = itemLink(item);
 
   return `
     <article class="item-card">
@@ -78,14 +85,18 @@ function renderHomeBanner(items) {
 
   target.innerHTML = (items || []).map(item => {
     const image = safeUrl(item.image_url);
-    const link = safeUrl(item.link_url);
+    const link = itemLink(item);
+
+    const picture = image
+      ? `<img src="${image}" alt="${esc(item.title)}"
+          loading="lazy" style="width:100%;max-height:360px;object-fit:cover;display:block">`
+      : '';
 
     return `
       <article class="panel" style="overflow:hidden;padding:0;margin-bottom:15px">
-        ${image ? `
-          <img src="${image}" alt="${esc(item.title)}"
-            loading="lazy" style="width:100%;max-height:360px;object-fit:cover;display:block">
-        ` : ''}
+        ${link && picture
+          ? `<a href="${link}" target="_blank" rel="noopener">${picture}</a>`
+          : picture}
         <div style="padding:15px">
           <h2>${esc(item.title)}</h2>
           ${item.body ? `<p>${esc(item.body)}</p>` : ''}
@@ -110,11 +121,17 @@ function renderHomeGallery(items) {
     <div class="four-grid">
       ${items.map(item => {
         const image = safeUrl(item.image_url);
-        const link = safeUrl(item.link_url);
+        const link = itemLink(item);
+
+        const picture = image
+          ? `<img src="${image}" alt="${esc(item.title)}" loading="lazy">`
+          : '';
 
         return `
           <article class="feature-card">
-            ${image ? `<img src="${image}" alt="${esc(item.title)}" loading="lazy">` : ''}
+            ${link && picture
+              ? `<a href="${link}" target="_blank" rel="noopener">${picture}</a>`
+              : picture}
             <div>
               <b>${esc(item.title)}</b>
               <p>${esc(item.body || '')}</p>
@@ -129,7 +146,6 @@ function renderHomeGallery(items) {
 
 function videoEmbed(url) {
   const value = String(url || '').trim();
-
   let id = '';
 
   const youtube = value.match(
@@ -163,6 +179,7 @@ function renderIntro(items) {
   }
 
   const embed = videoEmbed(item.video_url);
+  const link = itemLink(item);
 
   if (embed) {
     target.innerHTML = `
@@ -176,6 +193,7 @@ function renderIntro(items) {
         </iframe>
       </div>
       ${item.body ? `<p>${esc(item.body)}</p>` : ''}
+      ${link ? `<p><a href="${link}" target="_blank" rel="noopener">Mở liên kết</a></p>` : ''}
     `;
   } else {
     const url = safeUrl(item.video_url);
@@ -183,6 +201,7 @@ function renderIntro(items) {
       <h3>${esc(item.title)}</h3>
       <p>${esc(item.body || '')}</p>
       ${url ? `<a href="${url}" target="_blank" rel="noopener">▶ Mở video giới thiệu</a>` : ''}
+      ${link ? `<p><a href="${link}" target="_blank" rel="noopener">Mở liên kết</a></p>` : ''}
     `;
   }
 }
@@ -249,7 +268,7 @@ function renderContent() {
   if ($('#featured')) {
     $('#featured').innerHTML = featured.slice(0, 4).map(item => {
       const image = safeUrl(item.image_url);
-      const link = safeUrl(item.link_url);
+      const link = itemLink(item);
 
       return `
         <article class="feature-card">
@@ -353,7 +372,6 @@ async function refresh() {
 
   content = await api('/api/content');
 
-  // Phòng trường hợp máy chủ trả về thiếu một danh mục.
   content.home_banner ||= [];
   content.home_gallery ||= [];
   content.intro ||= [];
@@ -454,7 +472,6 @@ async function request(kind) {
     });
 
     alert('Đã gửi yêu cầu. Chờ Admin xử lý.');
-
     await loadHistory();
   } catch (error) {
     alert(error.message);
