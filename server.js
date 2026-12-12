@@ -1,5 +1,4 @@
 
-
 require("dotenv").config();
 
 const express = require("express");
@@ -122,6 +121,19 @@ for (const [name, type] of [
   if (!userColumns.has(name)) {
     db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
   }
+}
+
+/* BỔ SUNG TRẠNG THÁI LIÊN KẾT */
+
+const contentColumns = new Set(
+  db.prepare("PRAGMA table_info(content_items)").all().map(c => c.name)
+);
+
+if (!contentColumns.has("link_enabled")) {
+  db.exec(`
+    ALTER TABLE content_items
+    ADD COLUMN link_enabled INTEGER NOT NULL DEFAULT 1
+  `);
 }
 
 /* TẠO ADMIN */
@@ -261,6 +273,57 @@ function positiveInt(value) {
   return Number.isSafeInteger(number) && number > 0
     ? number
     : 0;
+}
+
+/* KIỂM TRA LIÊN KẾT AN TOÀN */
+
+function safeLink(value) {
+  const url = clean(value, 1000);
+
+  if (!url) return "";
+
+  if (/^\/uploads\/[a-zA-Z0-9._-]+$/.test(url)) {
+    return url;
+  }
+
+  try {
+    const parsed = new URL(url);
+
+    if (
+      parsed.protocol === "https:" ||
+      parsed.protocol === "http:"
+    ) {
+      return parsed.href;
+    }
+  } catch (error) {
+    return "";
+  }
+
+  return "";
+}
+
+function linkEnabled(value, fallback = 1) {
+  if (value === undefined || value === null || value === "") {
+    return fallback;
+  }
+
+  if (
+    value === true ||
+    value === 1 ||
+    value === "1"
+  ) {
+    return 1;
+  }
+
+  if (
+    value === false ||
+    value === 0 ||
+    value === "0"
+  ) {
+    return 0;
+  }
+
+  throw new Error("Trạng thái liên kết không hợp lệ.");
 }
 
 function sendError(res, error) {
@@ -1160,69 +1223,155 @@ const CONTENT_SECTIONS = [
 /* ADMIN - THÊM NỘI DUNG */
 
 app.post("/api/admin/content", auth, admin, (req, res) => {
-  const section = clean(req.body.section, 30);
-  const title = clean(req.body.title, 150);
+  try {
+    const section = clean(req.body.section, 30);
+    const title = clean(req.body.title, 150);
 
-  if (!CONTENT_SECTIONS.includes(section) || !title) {
-    return res.status(400).json({
-      error: "Danh mục hoặc tiêu đề không hợp lệ."
+    if (!CONTENT_SECTIONS.includes(section) || !title) {
+      return res.status(400).json({
+        error: "Danh mục hoặc tiêu đề không hợp lệ."
+      });
+    }
+
+    const enabled = linkEnabled(req.body.link_enabled, 1);
+
+    const info = db.prepare(`
+      INSERT INTO content_items(
+        section,title,body,image_url,video_url,link_url,link_enabled
+      )
+      VALUES(?,?,?,?,?,?,?)
+    `).run(
+      section,
+      title,
+      clean(req.body.body, 3000),
+      clean(req.body.image_url, 1000),
+      clean(req.body.video_url, 1000),
+      safeLink(req.body.link_url),
+      enabled
+    );
+
+    res.json({
+      ok: true,
+      id: info.lastInsertRowid
     });
+  } catch (error) {
+    sendError(res, error);
   }
-
-  const info = db.prepare(`
-    INSERT INTO content_items(
-      section,title,body,image_url,video_url,link_url
-    )
-    VALUES(?,?,?,?,?,?)
-  `).run(
-    section,
-    title,
-    clean(req.body.body, 3000),
-    clean(req.body.image_url, 1000),
-    clean(req.body.video_url, 1000),
-    clean(req.body.link_url, 1000)
-  );
-
-  res.json({
-    ok: true,
-    id: info.lastInsertRowid
-  });
 });
 
 /* ADMIN - SỬA NỘI DUNG */
 
 app.put("/api/admin/content/:id", auth, admin, (req, res) => {
-  const id = positiveInt(req.params.id);
-  const section = clean(req.body.section, 30);
-  const title = clean(req.body.title, 150);
+  try {
+    const id = positiveInt(req.params.id);
+    const section = clean(req.body.section, 30);
+    const title = clean(req.body.title, 150);
 
-  if (!CONTENT_SECTIONS.includes(section) || !title) {
-    return res.status(400).json({
-      error: "Danh mục hoặc tiêu đề không hợp lệ."
-    });
+    if (!CONTENT_SECTIONS.includes(section) || !title) {
+      return res.status(400).json({
+        error: "Danh mục hoặc tiêu đề không hợp lệ."
+      });
+    }
+
+    const oldItem = db.prepare(
+      "SELECT * FROM content_items WHERE id=?"
+    ).get(id);
+
+    if (!oldItem) {
+      return res.status(404).json({
+        error: "Không tìm thấy nội dung."
+      });
+    }
+
+    const enabled = linkEnabled(
+      req.body.link_enabled,
+      oldItem.link_enabled
+    );
+
+    const result = db.prepare(`
+      UPDATE content_items
+      SET section=?,
+          title=?,
+          body=?,
+          image_url=?,
+          video_url=?,
+          link_url=?,
+          link_enabled=?
+      WHERE id=?
+    `).run(
+      section,
+      title,
+      clean(req.body.body, 3000),
+      clean(req.body.image_url, 1000),
+      clean(req.body.video_url, 1000),
+      safeLink(req.body.link_url),
+      enabled,
+      id
+    );
+
+    if (!result.changes) {
+      return res.status(404).json({
+        error: "Không tìm thấy nội dung."
+      });
+    }
+
+    res.json({ ok: true });
+  } catch (error) {
+    sendError(res, error);
   }
+});
 
-  const result = db.prepare(`
-    UPDATE content_items
-    SET section=?,title=?,body=?,image_url=?,video_url=?,link_url=?
-    WHERE id=?
-  `).run(
-    section,
-    title,
-    clean(req.body.body, 3000),
-    clean(req.body.image_url, 1000),
-    clean(req.body.video_url, 1000),
-    clean(req.body.link_url, 1000),
-    id
-  );
+/* ADMIN - BẬT / TẮT RIÊNG LIÊN KẾT */
 
-  if (!result.changes) {
-    return res.status(404).json({
-      error: "Không tìm thấy nội dung."
+app.patch("/api/admin/content/:id/link", auth, admin, (req, res) => {
+  try {
+    const id = positiveInt(req.params.id);
+
+    const item = db.prepare(
+      "SELECT id,link_url,link_enabled FROM content_items WHERE id=?"
+    ).get(id);
+
+    if (!item) {
+      return res.status(404).json({
+        error: "Không tìm thấy nội dung."
+      });
+    }
+
+    if (req.body.enabled === undefined) {
+      return res.status(400).json({
+        error: "Thiếu trạng thái liên kết."
+      });
+    }
+
+    const enabled = linkEnabled(req.body.enabled, null);
+
+    if (enabled === null) {
+      return res.status(400).json({
+        error: "Trạng thái liên kết không hợp lệ."
+      });
+    }
+
+    if (enabled === 1) {
+      const validUrl = safeLink(item.link_url);
+
+      if (!validUrl) {
+        return res.status(400).json({
+          error: "Vui lòng thêm một liên kết HTTP hoặc HTTPS hợp lệ trước khi bật."
+        });
+      }
+    }
+
+    db.prepare(
+      "UPDATE content_items SET link_enabled=? WHERE id=?"
+    ).run(enabled, id);
+
+    res.json({
+      ok: true,
+      link_enabled: enabled
     });
+  } catch (error) {
+    sendError(res, error);
   }
-
-  res.json({ ok: true });
 });
 
 /* ADMIN - XÓA NỘI DUNG */
@@ -1277,3 +1426,5 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`ONNIGHTT running on ${PORT}`);
 });
+
+
